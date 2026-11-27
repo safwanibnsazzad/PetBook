@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES & HELPERS ====================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStrLen(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ==================== ENTITY VALIDATION BLUEPRINTS ====================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'ownerId', 'displayName', 'avatar', 'cookieConsent', 'cacheConsent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'ownerId', 'displayName', 'avatar', 'cookieConsent', 'cacheConsent', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.ownerId)
+        && isStrLen(data.displayName, 1, 120)
+        && isStrLen(data.avatar, 0, 2000)
+        && data.cookieConsent is bool
+        && data.cacheConsent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'phone', 'location', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'location', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isStrLen(data.email, 3, 254)
+        && isStrLen(data.phone, 0, 40)
+        && isStrLen(data.location, 0, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPet(data, userId, petId) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'dateOfBirth', 'species', 'breed', 'gender', 'microchip', 'avatar', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'name', 'dateOfBirth', 'species', 'breed', 'gender', 'microchip', 'avatar', 'createdAt', 'updatedAt'])
+        && data.id == petId
+        && isValidId(data.id)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && isStrLen(data.name, 1, 80)
+        && isStrLen(data.dateOfBirth, 10, 10)
+        && data.dateOfBirth.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isStrLen(data.species, 1, 40)
+        && isStrLen(data.breed, 0, 80)
+        && isStrLen(data.gender, 0, 30)
+        && isStrLen(data.microchip, 0, 60)
+        && isStrLen(data.avatar, 0, 450000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaccineHistory(data, userId, historyId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'petId', 'vaccineId', 'vaccineName', 'manufacturerName',
+          'clinicName', 'givenDate', 'expiryDate', 'nextDoseDate', 'status',
+          'doseNumber', 'totalDoses', 'validityPeriod', 'doses', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'petId', 'vaccineId', 'vaccineName', 'manufacturerName',
+          'clinicName', 'givenDate', 'expiryDate', 'nextDoseDate', 'status',
+          'doseNumber', 'totalDoses', 'validityPeriod', 'doses', 'createdAt', 'updatedAt'
+        ])
+        && data.id == historyId
+        && isValidId(data.id)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && isValidId(data.petId)
+        && isValidId(data.vaccineId)
+        && isStrLen(data.vaccineName, 1, 160)
+        && isStrLen(data.manufacturerName, 1, 160)
+        && isStrLen(data.clinicName, 0, 160)
+        && isStrLen(data.givenDate, 0, 20)
+        && isStrLen(data.expiryDate, 0, 20)
+        && isStrLen(data.nextDoseDate, 0, 20)
+        && data.status in ['running', 'completed', 'expired']
+        && data.doseNumber is number
+        && data.doseNumber >= 0
+        && data.doseNumber <= 12
+        && data.totalDoses is number
+        && data.totalDoses >= 1
+        && data.totalDoses <= 12
+        && isStrLen(data.validityPeriod, 1, 20)
+        && data.doses is list
+        && data.doses.size() <= 12
+        && (data.doses.size() == 0 || data.doses[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data, userId, appointmentId) {
+      return data.keys().hasAll(['id', 'ownerUid', 'targetType', 'targetId', 'status', 'date', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'targetType', 'targetId', 'status', 'date', 'createdAt', 'updatedAt'])
+        && data.id == appointmentId
+        && isValidId(data.id)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && data.targetType in ['clinic', 'doctor']
+        && isValidId(data.targetId)
+        && data.status in ['accepted', 'completed', 'cancelled']
+        && isStrLen(data.date, 1, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCampaignRegistration(data, userId, campaignId) {
+      return data.keys().hasAll(['campaignId', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['campaignId', 'ownerUid', 'createdAt'])
+        && data.campaignId == campaignId
+        && isValidId(data.campaignId)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidShareLink(data, token) {
+      return data.keys().hasAll([
+          'token', 'ownerUid', 'petId', 'historyId', 'ownerDisplayName',
+          'petName', 'petSpecies', 'petBreed', 'petGender', 'petDob',
+          'petMicrochip', 'petAvatar', 'overallStatus', 'overallLabel',
+          'counts', 'records', 'isActive', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'token', 'ownerUid', 'petId', 'historyId', 'ownerDisplayName',
+          'petName', 'petSpecies', 'petBreed', 'petGender', 'petDob',
+          'petMicrochip', 'petAvatar', 'overallStatus', 'overallLabel',
+          'counts', 'records', 'isActive', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.token == token
+        && isValidId(data.token)
+        && data.token.size() >= 10
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.petId)
+        && isStrLen(data.historyId, 0, 64)
+        && isStrLen(data.ownerDisplayName, 1, 120)
+        && isStrLen(data.petName, 1, 80)
+        && isStrLen(data.petSpecies, 1, 40)
+        && isStrLen(data.petBreed, 0, 80)
+        && isStrLen(data.petGender, 0, 30)
+        && isStrLen(data.petDob, 0, 20)
+        && isStrLen(data.petMicrochip, 0, 60)
+        && isStrLen(data.petAvatar, 0, 2000)
+        && data.overallStatus in ['protected', 'partial', 'overdue', 'expired', 'none']
+        && isStrLen(data.overallLabel, 1, 100)
+        && data.counts is map
+        && data.records is list
+        && data.records.size() <= 50
+        && (data.records.size() == 0 || data.records[0] is map)
+        && data.isActive is bool
+        && isStrLen(data.expiresAt, 1, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== COLLECTION RULES ====================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['cookieConsent', 'cacheConsent', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar', 'cookieConsent', 'cacheConsent', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'location', 'updatedAt']);
+        allow delete: if isValidId(userId) && docId == 'info' && isOwner(userId);
+      }
+
+      match /pets/{petId} {
+        allow get: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(petId)
+          && isOwner(userId)
+          && isValidPet(incoming(), userId, petId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(petId)
+          && isOwner(userId)
+          && isValidPet(incoming(), userId, petId)
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'dateOfBirth', 'species', 'breed', 'gender', 'microchip', 'avatar', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+      }
+
+      match /vaccineHistory/{historyId} {
+        allow get: if isValidId(userId) && isValidId(historyId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(historyId)
+          && isOwner(userId)
+          && isValidVaccineHistory(incoming(), userId, historyId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/pets/$(incoming().petId));
+        allow update: if isValidId(userId)
+          && isValidId(historyId)
+          && isOwner(userId)
+          && existing().status != 'completed'
+          && isValidVaccineHistory(incoming(), userId, historyId)
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().petId == existing().petId
+          && incoming().vaccineId == existing().vaccineId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'clinicName', 'givenDate', 'expiryDate', 'nextDoseDate', 'status', 'doseNumber', 'doses', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(historyId) && isOwner(userId);
+      }
+
+      match /appointments/{appointmentId} {
+        allow get: if isValidId(userId) && isValidId(appointmentId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(appointmentId)
+          && isOwner(userId)
+          && isValidAppointment(incoming(), userId, appointmentId)
+          && incoming().status == 'accepted'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(appointmentId)
+          && isOwner(userId)
+          && existing().status == 'accepted'
+          && isValidAppointment(incoming(), userId, appointmentId)
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().targetType == existing().targetType
+          && incoming().targetId == existing().targetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(appointmentId) && isOwner(userId);
+      }
+
+      match /campaignRegistrations/{campaignId} {
+        allow get: if isValidId(userId) && isValidId(campaignId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(campaignId)
+          && isOwner(userId)
+          && isValidCampaignRegistration(incoming(), userId, campaignId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(campaignId) && isOwner(userId);
+      }
+    }
+
+    match /shareLinks/{token} {
+      // Single-document get via unguessable 144-bit token; contains only sanitized non-PII pet immunization summary
+      allow get: if isValidId(token) && token.size() >= 10 && existing().isActive == true;
+      allow list: if isVerifiedUser() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(token)
+        && isVerifiedUser()
+        && isValidShareLink(incoming(), token)
+        && incoming().isActive == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/pets/$(incoming().petId));
+      allow update: if isValidId(token)
+        && isVerifiedUser()
+        && existing().ownerUid == request.auth.uid
+        && existing().isActive == true
+        && isValidShareLink(incoming(), token)
+        && incoming().token == existing().token
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().petId == existing().petId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['records', 'overallStatus', 'overallLabel', 'counts', 'updatedAt'])
+        );
+      allow delete: if isValidId(token) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

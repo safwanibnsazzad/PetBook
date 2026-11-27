@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII owner profile and session consent preferences for AniMed+.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "avatar": { "type": "string", "maxLength": 2000 },
+        "cookieConsent": { "type": "boolean" },
+        "cacheConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "ownerId", "displayName", "avatar", "cookieConsent", "cacheConsent", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "PII-isolated private contact information restricted solely to the owning verified user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "location", "createdAt", "updatedAt"]
+    },
+    "Pet": {
+      "title": "Pet",
+      "description": "Pet profile registered by an owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dateOfBirth": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "species": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "breed": { "type": "string", "maxLength": 80 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "microchip": { "type": "string", "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 450000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "dateOfBirth", "species", "breed", "gender", "microchip", "avatar", "createdAt", "updatedAt"]
+    },
+    "VaccineHistoryRecord": {
+      "title": "VaccineHistoryRecord",
+      "description": "Immunization series and scheduled/administered doses for a pet.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "petId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vaccineId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vaccineName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "manufacturerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "clinicName": { "type": "string", "maxLength": 160 },
+        "givenDate": { "type": "string", "maxLength": 20 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "nextDoseDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["running", "completed", "expired"] },
+        "doseNumber": { "type": "number" },
+        "totalDoses": { "type": "number" },
+        "validityPeriod": { "type": "string", "maxLength": 20 },
+        "doses": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "petId", "vaccineId", "vaccineName", "manufacturerName", "clinicName", "givenDate", "expiryDate", "nextDoseDate", "status", "doseNumber", "totalDoses", "validityPeriod", "doses", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Veterinary clinic or doctor appointment booked by an owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["clinic", "doctor"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["accepted", "completed", "cancelled"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "targetType", "targetId", "status", "date", "createdAt", "updatedAt"]
+    },
+    "CampaignRegistration": {
+      "title": "CampaignRegistration",
+      "description": "Vaccination campaign registration for an owner.",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["campaignId", "ownerUid", "createdAt"]
+    },
+    "VaccineShareLink": {
+      "title": "VaccineShareLink",
+      "description": "Non-PII QR verification pass snapshot readable by veterinarians via unguessable token.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 10, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "petId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "historyId": { "type": "string", "maxLength": 64 },
+        "ownerDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "petName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "petSpecies": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "petBreed": { "type": "string", "maxLength": 80 },
+        "petGender": { "type": "string", "maxLength": 30 },
+        "petDob": { "type": "string", "maxLength": 20 },
+        "petMicrochip": { "type": "string", "maxLength": 60 },
+        "petAvatar": { "type": "string", "maxLength": 2000 },
+        "overallStatus": { "type": "string", "enum": ["protected", "partial", "overdue", "expired", "none"] },
+        "overallLabel": { "type": "string", "maxLength": 100 },
+        "counts": { "type": "object" },
+        "records": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "ownerUid", "petId", "historyId", "ownerDisplayName", "petName", "petSpecies", "petBreed", "petGender", "petDob", "petMicrochip", "petAvatar", "overallStatus", "overallLabel", "counts", "records", "isActive", "expiresAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public/summary owner document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private PII document (email, phone, location) accessible only to the verified owner."
+    },
+    "/users/{userId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/Pet" },
+      "description": "Subcollection of pets belonging to the owner."
+    },
+    "/users/{userId}/vaccineHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/VaccineHistoryRecord" },
+      "description": "Subcollection of pet vaccination series and dose histories belonging to the owner."
+    },
+    "/users/{userId}/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Subcollection of clinic/doctor appointments booked by the owner."
+    },
+    "/users/{userId}/campaignRegistrations/{campaignId}": {
+      "schema": { "$ref": "#/entities/CampaignRegistration" },
+      "description": "Subcollection of vaccination campaign registrations belonging to the owner."
+    },
+    "/shareLinks/{token}": {
+      "schema": { "$ref": "#/entities/VaccineShareLink" },
+      "description": "Sanitized, non-PII QR verification snapshot accessible via exact token lookup."
+    }
+  }
+}

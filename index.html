@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AniMed+ Vaccination Dashboard</title>
+    <meta name="description" content="Pet vaccination management web application with PHP/MySQL backend, SQL schema, asynchronous loading, session cookies, and performance caching.">
+    <meta property="og:title" content="AniMed+ Vaccination Dashboard">
+    <meta property="og:description" content="Pet vaccination management web application with PHP/MySQL backend, SQL schema, asynchronous loading, session cookies, and performance caching.">
+    <meta property="og:type" content="website">
+    <script>
+      (function () {
+        try {
+          var d = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (d && d.get && !d.set && d.configurable) {
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: d.enumerable !== false,
+              get: d.get,
+              set: function () {}
+            });
+          }
+          window.addEventListener('error', function (ev) {
+            if (ev && ev.filename && ev.filename.indexOf('chrome-extension://') === 0) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+            }
+          }, true);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="/assets/select2.min.css" rel="stylesheet">
+    <style>
+        :root{--primary:#FF6B4A;--primary-light:#FFF0EB;--primary-dark:#E55A3B;--primary-gradient:linear-gradient(135deg,#FF6B4A 0%,#FF8E72 100%);--secondary:#6366F1;--secondary-light:#EEF2FF;--success:#10B981;--success-light:#ECFDF5;--warning:#F59E0B;--warning-light:#FEF3C7;--danger:#EF4444;--danger-light:#FEF2F2;--info:#3B82F6;--info-light:#EFF6FF;--dark:#0F172A;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;--gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;--white:#FFFFFF;--radius-sm:14px;--radius-md:20px;--radius-lg:24px;--shadow-sm:0 1px 2px rgba(15,23,42,0.04);--shadow-md:0 4px 12px rgba(15,23,42,0.06);--shadow-lg:0 12px 40px rgba(15,23,42,0.1);--shadow-xl:0 20px 60px rgba(15,23,42,0.14)}
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html{height:100%;overflow:hidden}
+        body{font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(180deg,#FFF0EB 0%,#F8FAFC 40%,#F1F5F9 100%);color:var(--dark);height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+        body::before{content:'';position:fixed;top:-10%;right:-20%;width:300px;height:300px;background:radial-gradient(circle,rgba(255,107,74,0.12) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+        body::after{content:'';position:fixed;bottom:-10%;left:-15%;width:250px;height:250px;background:radial-gradient(circle,rgba(99,102,241,0.08) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+        .app-header{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;flex-shrink:0;position:relative;z-index:100;background:var(--white);border-bottom:1px solid var(--gray-100)}
+        .header-left{display:flex;align-items:center;gap:0.75rem}
+        .hamburger-btn{width:40px;height:40px;border-radius:12px;border:none;background:var(--gray-100);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;transition:all 0.2s ease}
+        .hamburger-btn:active{background:var(--primary-light);color:var(--primary);transform:scale(0.95)}
+        .header-brand{display:flex;align-items:center;gap:0.5rem}
+        .header-logo-icon{width:36px;height:36px;background:var(--primary-gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(255,107,74,0.25)}
+        .header-logo-icon i{font-size:1rem;color:var(--white)}
+        .header-title-group{display:flex;flex-direction:column}
+        .header-title{font-weight:800;font-size:1.05rem;color:var(--dark);line-height:1.2}
+        .header-subtitle{font-size:0.7rem;color:var(--gray-500);font-weight:600}
+        .header-right{display:flex;align-items:center;gap:0.5rem}
+        .header-icon-btn{width:40px;height:40px;border-radius:12px;border:none;background:var(--gray-100);color:var(--gray-600);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.2s ease;position:relative}
+        .header-icon-btn:active{background:var(--primary-light);color:var(--primary);transform:scale(0.95)}
+        .header-icon-btn .badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;background:var(--danger);color:var(--white);border-radius:99px;border:2px solid var(--white);font-size:0.62rem;font-weight:800;display:none;align-items:center;justify-content:center;line-height:1}
+        .header-icon-btn .badge.visible{display:flex}
+        .header-icon-btn .badge.success{background:var(--success)}
+        .sidebar-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:1060;opacity:0;visibility:hidden;transition:all 0.3s ease}
+        .sidebar-overlay.active{opacity:1;visibility:visible}
+        .sidebar-overlay.closing{opacity:0;visibility:visible}
+        .sidebar{position:fixed;top:0;left:-100%;width:80%;max-width:320px;height:100%;background:var(--white);z-index:1070;display:flex;flex-direction:column;transition:left 0.35s cubic-bezier(0.32,0.72,0,1);box-shadow:4px 0 24px rgba(15,23,42,0.1)}
+        .sidebar.active{left:0}
+        .sidebar.closing{left:-100%}
+        .sidebar-header{padding:1.5rem;background:var(--primary-gradient);position:relative;overflow:hidden}
+        .sidebar-header::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(255,255,255,0.1);border-radius:50%}
+        .sidebar-close{position:absolute;top:1rem;right:1rem;width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.2);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:0.9rem;cursor:pointer;transition:all 0.2s ease}
+        .sidebar-close:active{background:rgba(255,255,255,0.35);transform:scale(0.9)}
+        .sidebar-user{display:flex;align-items:center;gap:0.75rem;margin-top:0.5rem}
+        .sidebar-user-avatar{width:52px;height:52px;border-radius:16px;border:3px solid rgba(255,255,255,0.3);object-fit:cover;cursor:pointer}
+        .sidebar-user-info{color:var(--white)}
+        .sidebar-user-name{font-weight:800;font-size:1.1rem}
+        .sidebar-user-email{font-size:0.78rem;opacity:0.85;font-weight:500}
+        .sidebar-body{flex:1;overflow-y:auto;padding:1rem 0.75rem}
+        .sidebar-section-title{font-size:0.7rem;font-weight:800;color:var(--gray-400);text-transform:uppercase;letter-spacing:1px;padding:0.75rem 1rem 0.5rem}
+        .sidebar-item{display:flex;align-items:center;gap:0.85rem;padding:0.85rem 1rem;border-radius:12px;color:var(--gray-700);text-decoration:none;font-weight:600;font-size:0.9rem;transition:all 0.2s ease;margin-bottom:0.15rem}
+        .sidebar-item:active{background:var(--primary-light);color:var(--primary)}
+        .sidebar-item.active{background:var(--primary-light);color:var(--primary)}
+        .sidebar-item i{width:24px;text-align:center;font-size:1rem}
+        .main-content{flex:1;overflow-y:auto;padding:0 1.25rem 6rem;position:relative;z-index:1}
+        .welcome-greeting{font-size:1.35rem;font-weight:800;color:var(--dark);margin-top:0.85rem;margin-bottom:0.15rem}
+        .welcome-sub{font-size:0.82rem;color:var(--gray-500);font-weight:500;margin-bottom:0.85rem}
+        .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:1.25rem}
+        .action-card{background:var(--white);border-radius:var(--radius-md);padding:1.25rem 1rem;display:flex;flex-direction:column;align-items:center;gap:0.6rem;box-shadow:var(--shadow-sm);border:1.5px solid var(--gray-100);cursor:pointer;transition:all 0.2s ease;text-align:center}
+        .action-card:active{transform:scale(0.97)}
+        .action-card .action-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+        .action-card.history .action-icon{background:var(--secondary-light);color:var(--secondary)}
+        .action-card.download .action-icon{background:var(--success-light);color:var(--success)}
+        .action-card .action-title{font-weight:800;font-size:0.95rem;color:var(--dark)}
+        .action-card .action-desc{font-size:0.75rem;color:var(--gray-500);font-weight:500}
+        .tab-bar{display:flex;gap:0.5rem;margin-bottom:1rem;background:var(--gray-100);padding:0.35rem;border-radius:12px}
+        .tab-btn{flex:1;padding:0.6rem 0.5rem;border:none;border-radius:10px;background:transparent;font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;color:var(--gray-500);cursor:pointer;transition:all 0.2s ease;text-align:center}
+        .tab-btn.active{background:var(--white);color:var(--primary);box-shadow:0 2px 8px rgba(15,23,42,0.06)}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--gray-200);display:flex;justify-content:space-around;align-items:center;padding:0.5rem 0 1rem;z-index:100;box-shadow:0 -4px 20px rgba(15,23,42,0.06)}
+        .nav-item{display:flex;flex-direction:column;align-items:center;gap:0.2rem;padding:0.3rem 1rem;color:var(--gray-400);text-decoration:none;font-size:0.65rem;font-weight:700;transition:all 0.2s ease}
+        .nav-item i{font-size:1.1rem}
+        .nav-item.active{color:var(--primary)}
+        .nav-item:active{transform:scale(0.9)}
+        .full-page-overlay{position:fixed;inset:0;background:var(--white);z-index:2000;display:none;flex-direction:column;animation:slideInRight 0.3s ease}
+        .full-page-overlay.active{display:flex}
+        .full-page-overlay.closing{animation:slideOutRight 0.3s ease forwards}
+        #administerVaccinePage{z-index:2500}
+        @keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+        @keyframes slideOutRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
+        .full-page-header{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;background:var(--white);border-bottom:1px solid var(--gray-100);flex-shrink:0}
+        .full-page-back-btn{width:40px;height:40px;border-radius:12px;border:none;background:var(--gray-100);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.2s ease;flex-shrink:0}
+        .full-page-back-btn:active{background:var(--primary-light);color:var(--primary);transform:scale(0.95)}
+        .full-page-title{font-weight:800;font-size:1.05rem;color:var(--dark);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .full-page-body{flex:1;overflow-y:auto;padding:0 0 2rem;position:relative}
+        .profile-hero{position:relative;width:100%;height:200px;background:var(--primary-gradient);border-radius:0 0 var(--radius-lg) var(--radius-lg);overflow:hidden}
+        .profile-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:rgba(255,255,255,0.1);border-radius:50%}
+        .profile-hero::after{content:'';position:absolute;bottom:-30px;left:-30px;width:150px;height:150px;background:rgba(255,255,255,0.08);border-radius:50%}
+        .profile-hero-pattern{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+        .profile-avatar-wrap{position:relative;margin-top:-55px;padding:0 1.25rem;display:flex;align-items:flex-end;gap:1rem;margin-bottom:1rem}
+        .profile-avatar{width:110px;height:110px;border-radius:50%;border:4px solid var(--white);object-fit:cover;box-shadow:var(--shadow-lg);background:var(--white);flex-shrink:0;position:relative;z-index:2}
+        .profile-avatar.clinic-avatar{border-radius:var(--radius-md)}
+        .profile-verified-badge{position:absolute;bottom:5px;left:85px;width:28px;height:28px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--white);z-index:3}
+        .profile-verified-badge i{font-size:0.7rem;color:var(--white)}
+        .profile-name-section{padding-bottom:0.5rem;flex:1;min-width:0}
+        .profile-name{font-weight:900;font-size:1.4rem;color:var(--dark);line-height:1.2;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap}
+        .profile-name .verified-tick{width:22px;height:22px;background:var(--success);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+        .profile-name .verified-tick i{font-size:0.65rem;color:var(--white)}
+        .profile-subtitle{font-size:0.9rem;color:var(--gray-500);font-weight:600;margin-top:0.2rem}
+        .profile-actions{display:flex;gap:0.5rem;padding:0 1.25rem;margin-bottom:1rem}
+        .profile-btn-primary{flex:1;padding:0.75rem 1rem;border:none;border-radius:12px;background:var(--primary-gradient);color:var(--white);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:0.4rem;box-shadow:0 4px 15px rgba(255,107,74,0.3)}
+        .profile-btn-primary:active{transform:scale(0.98)}
+        .profile-btn-primary.sent{background:var(--success);box-shadow:0 4px 15px rgba(16,185,129,0.3)}
+        .profile-btn-secondary{flex:1;padding:0.75rem 1rem;border:2px solid var(--gray-200);border-radius:12px;background:var(--white);color:var(--gray-700);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:0.4rem}
+        .profile-btn-secondary:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+        .profile-btn-review{flex:1;padding:0.75rem 1rem;border:2px solid var(--warning);border-radius:12px;background:var(--warning-light);color:var(--warning);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:0.4rem}
+        .profile-btn-review:active{background:var(--warning);color:var(--white);transform:scale(0.98)}
+        .profile-info{padding:0 1.25rem;margin-bottom:1rem}
+        .profile-info-row{display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;font-size:0.9rem;color:var(--gray-600);font-weight:500}
+        .profile-info-row i{color:var(--gray-400);font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+        .profile-info-row strong{color:var(--dark);font-weight:700}
+        .profile-section-title{font-weight:800;font-size:1.1rem;color:var(--dark);padding:0 1.25rem;margin:1.25rem 0 0.75rem}
+        .profile-divider{height:8px;background:var(--gray-100);margin:1rem 0}
+        .profile-rating-badge{display:inline-flex;align-items:center;gap:0.3rem;background:var(--warning-light);color:var(--warning);padding:0.3rem 0.7rem;border-radius:50px;font-size:0.85rem;font-weight:800}
+        .profile-status-badge{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:50px}
+        .profile-status-badge.open{background:var(--success-light);color:var(--success)}
+        .profile-status-badge.closed{background:var(--danger-light);color:var(--danger)}
+        .profile-status-badge.available{background:var(--success-light);color:var(--success)}
+        .profile-status-badge.busy{background:var(--warning-light);color:var(--warning)}
+        .profile-status-badge.offline{background:var(--gray-100);color:var(--gray-400)}
+        .profile-photo-grid{display:flex;gap:0.5rem;padding:0 1.25rem;overflow-x:auto;scrollbar-width:none;margin-bottom:1rem}
+        .profile-photo-grid::-webkit-scrollbar{display:none}
+        .profile-photo-thumb{width:120px;height:90px;border-radius:12px;object-fit:cover;flex-shrink:0;cursor:pointer;transition:all 0.2s ease}
+        .profile-photo-thumb:active{transform:scale(0.95);opacity:0.8}
+        .profile-services-wrap{display:flex;flex-wrap:wrap;gap:0.4rem;padding:0 1.25rem;margin-bottom:1rem}
+        .profile-service-tag{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:700;padding:0.35rem 0.8rem;border-radius:50px;background:var(--primary-light);color:var(--primary)}
+        .profile-review-card{padding:1rem;border-radius:14px;border:1.5px solid var(--gray-100);background:var(--white);margin:0 1.25rem 0.75rem;box-shadow:var(--shadow-sm)}
+        .profile-review-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+        .profile-review-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover}
+        .profile-review-name{font-weight:700;font-size:0.9rem;color:var(--dark)}
+        .profile-review-date{font-size:0.75rem;color:var(--gray-400);font-weight:500}
+        .profile-review-text{font-size:0.88rem;color:var(--gray-600);font-weight:500;line-height:1.5}
+        .profile-review-rating{display:inline-flex;align-items:center;gap:0.1rem;color:var(--warning);font-size:0.75rem;margin-left:auto}
+        .profile-doctor-list-item{display:flex;align-items:center;gap:0.85rem;padding:0.9rem 1.25rem;border-bottom:1px solid var(--gray-100);cursor:pointer;transition:all 0.2s ease}
+        .profile-doctor-list-item:last-child{border-bottom:none}
+        .profile-doctor-list-item:active{background:var(--gray-50)}
+        .profile-doctor-list-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0}
+        .profile-doctor-list-info{flex:1;min-width:0}
+        .profile-doctor-list-name{font-weight:700;font-size:0.95rem;color:var(--dark)}
+        .profile-doctor-list-specialty{font-size:0.8rem;color:var(--primary);font-weight:600;margin-top:0.1rem}
+        .profile-doctor-list-meta{font-size:0.78rem;color:var(--gray-500);font-weight:500;margin-top:0.1rem}
+        .profile-doctor-list-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem}
+        .profile-about-text{padding:0 1.25rem;font-size:0.9rem;color:var(--gray-600);font-weight:500;line-height:1.6}
+        .pet-detail-tab-bar{display:flex;gap:0.5rem;margin:0 1.25rem 1rem;background:var(--gray-100);padding:0.35rem;border-radius:12px}
+        .pet-detail-tab-bar .tab-btn{flex:1;padding:0.6rem 0.5rem;border:none;border-radius:10px;background:transparent;font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;color:var(--gray-500);cursor:pointer;transition:all 0.2s ease;text-align:center}
+        .pet-detail-tab-bar .tab-btn.active{background:var(--white);color:var(--primary);box-shadow:0 2px 8px rgba(15,23,42,0.06)}
+        .pet-detail-panel{display:none;padding:0 1.25rem 1.25rem}
+        .pet-detail-panel.active{display:block;animation:fadeIn 0.3s ease}
+        /* ---- MODERN PET PROFILE & CATEGORY MODALS ---- */
+        #petDetailPage{z-index:2060;background:var(--gray-50)}
+        #petHistoryModalPage,#petIneligibleModalPage{z-index:2080;background:var(--gray-50)}
+        #petFormPage{z-index:2120}
+        #checkVaccineFullPage,#historyFullPage{z-index:2150}
+        .pet-profile-shell{max-width:720px;margin:0 auto;padding:1.15rem 1.15rem 2.25rem;display:flex;flex-direction:column;gap:1rem}
+        .pet-profile-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:22px;padding:1.25rem;box-shadow:var(--shadow-sm)}
+        .pet-profile-top{display:flex;align-items:center;gap:1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--gray-100)}
+        .pet-profile-avatar-btn{padding:0;border:none;background:transparent;cursor:pointer;flex-shrink:0;position:relative;border-radius:20px;display:block}
+        .pet-profile-avatar-btn:active{transform:scale(0.96)}
+        .pet-profile-avatar{width:84px;height:84px;border-radius:20px;object-fit:cover;border:2px solid var(--gray-100);box-shadow:0 4px 14px rgba(15,23,42,0.08);background:var(--gray-50);display:block}
+        .pet-profile-title-col{flex:1;min-width:0}
+        .pet-profile-name{font-weight:900;font-size:1.4rem;color:var(--dark);line-height:1.18;letter-spacing:-0.015em;word-break:break-word}
+        .pet-profile-meta-line{font-size:0.86rem;color:var(--gray-500);font-weight:600;margin-top:0.25rem;line-height:1.35}
+        .pet-profile-status-line{display:inline-flex;align-items:center;gap:0.42rem;font-size:0.82rem;font-weight:800;margin-top:0.5rem;line-height:1.2}
+        .pet-profile-status-line.protected{color:#059669}
+        .pet-profile-status-line.attention{color:#DC2626}
+        .pet-profile-status-line.unvaccinated{color:#D97706}
+        .pet-profile-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.85rem 1rem;padding:1.05rem 0 0.15rem}
+        .pet-profile-spec{display:flex;flex-direction:column;gap:0.18rem;min-width:0}
+        .pet-profile-spec-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-400);display:flex;align-items:center;gap:0.35rem}
+        .pet-profile-spec-label i{font-size:0.72rem;color:var(--primary)}
+        .pet-profile-spec-val{font-size:0.9rem;font-weight:700;color:var(--dark);line-height:1.3;word-break:break-word}
+        .pet-reminders-stack{display:flex;flex-direction:column;gap:0.65rem}
+        .pet-reminder-item{display:flex;align-items:center;gap:0.85rem;padding:0.95rem 1rem;border-radius:16px;border:1.5px solid #FCD34D;background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 100%);box-shadow:var(--shadow-sm);cursor:pointer;transition:transform 0.18s ease}
+        .pet-reminder-item:active{transform:scale(0.985)}
+        .pet-reminder-item.danger{border-color:#FCA5A5;background:linear-gradient(135deg,#FEF2F2 0%,#FEE2E2 100%)}
+        .pet-reminder-item.success{border-color:#6EE7B7;background:linear-gradient(135deg,#ECFDF5 0%,#D1FAE5 100%);cursor:default}
+        .pet-reminder-item.success:active{transform:none}
+        .pet-reminder-icon{width:42px;height:42px;border-radius:12px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;color:#D97706;box-shadow:var(--shadow-sm)}
+        .pet-reminder-item.danger .pet-reminder-icon{color:var(--danger)}
+        .pet-reminder-item.success .pet-reminder-icon{color:var(--success)}
+        .pet-reminder-info{flex:1;min-width:0}
+        .pet-reminder-title{font-weight:800;font-size:0.9rem;color:var(--dark);line-height:1.3}
+        .pet-reminder-item.success .pet-reminder-title{color:#047857}
+        .pet-reminder-meta{font-size:0.78rem;color:var(--gray-600);font-weight:600;margin-top:0.15rem;line-height:1.35}
+        .pet-reminder-arrow{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;color:var(--gray-600)}
+        .pet-records-heading{font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);padding:0 0.25rem;margin-top:0.2rem}
+        .pet-category-stack{display:flex;flex-direction:column;gap:0.75rem}
+        .pet-category-card{width:100%;display:flex;align-items:center;gap:0.95rem;padding:1rem 1.1rem;border-radius:18px;border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);cursor:pointer;transition:transform 0.18s ease,border-color 0.18s ease;text-align:left;font-family:'Outfit',sans-serif;min-height:72px}
+        .pet-category-card:active{transform:scale(0.985);border-color:var(--primary)}
+        .pet-category-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+        .pet-category-icon.history{background:var(--secondary-light);color:var(--secondary)}
+        .pet-category-icon.ineligible{background:var(--warning-light);color:#D97706}
+        .pet-category-info{flex:1;min-width:0}
+        .pet-category-title{font-weight:800;font-size:0.98rem;color:var(--dark);line-height:1.25}
+        .pet-category-sub{font-size:0.8rem;color:var(--gray-500);font-weight:600;margin-top:0.18rem;line-height:1.35}
+        .pet-category-arrow{width:32px;height:32px;border-radius:50%;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.78rem;flex-shrink:0}
+        .pet-modal-identity-strip{display:flex;align-items:center;gap:0.85rem;padding:0.9rem 1rem;background:var(--white);border:1.5px solid var(--gray-200);border-radius:16px;margin-bottom:1rem;box-shadow:var(--shadow-sm)}
+        .pet-modal-identity-avatar{width:46px;height:46px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1.5px solid var(--gray-100);background:var(--gray-50)}
+        .pet-modal-identity-info{flex:1;min-width:0}
+        .pet-modal-identity-name{font-weight:800;font-size:1rem;color:var(--dark);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pet-modal-identity-sub{font-size:0.78rem;color:var(--gray-500);font-weight:600;margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pet-modal-body-inner{max-width:720px;margin:0 auto;padding:1.15rem 1.15rem 2.25rem}
+        .sheet-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;z-index:1040;opacity:0;transition:opacity 0.3s ease}
+        .sheet-overlay.active{display:block;opacity:1}
+        .sheet-overlay.closing{opacity:0;display:block}
+        .sheet-container{position:fixed;left:0;right:0;bottom:-100%;max-height:85vh;background:var(--white);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:0 -8px 32px rgba(15,23,42,0.12);z-index:1050;display:flex;flex-direction:column;transition:bottom 0.4s cubic-bezier(0.32,0.72,0,1);overflow:hidden}
+        .sheet-container.active{bottom:0}
+        .sheet-container.closing{bottom:-100%}
+        .sheet-handle-bar{width:100%;display:flex;justify-content:center;padding:0.5rem 0;cursor:default;flex-shrink:0;background:var(--white)}
+        .sheet-handle{width:40px;height:5px;background:var(--gray-300);border-radius:10px}
+        .sheet-header{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 1.25rem 0.75rem;flex-shrink:0;background:var(--white)}
+        .sheet-header .sheet-title{font-weight:800;font-size:1.1rem;color:var(--dark)}
+        .sheet-header .sheet-close-btn{width:36px;height:36px;border-radius:10px;border:none;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s ease}
+        .sheet-header .sheet-close-btn:active{background:var(--danger-light);color:var(--danger);transform:scale(0.9)}
+        .sheet-body{padding:0.5rem 1.25rem 1rem;overflow-y:auto;flex:1;min-height:0}
+        .sheet-footer{padding:0.75rem 1.25rem;background:var(--gray-50);flex-shrink:0;border-top:1px solid var(--gray-100)}
+        .pet-select-card{display:flex;align-items:center;gap:1rem;padding:0.75rem 0.75rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.5rem;cursor:pointer;transition:all 0.2s ease}
+        .pet-select-card:active{transform:scale(0.98);border-color:var(--primary);background:var(--primary-light)}
+        .pet-select-card.selected{border-color:var(--primary);background:var(--primary-light)}
+        .pet-select-card .pet-avatar{width:52px;height:52px;border-radius:var(--radius-sm);object-fit:cover;border:3px solid var(--white);box-shadow:var(--shadow-sm);flex-shrink:0}
+        .pet-select-card.selected .pet-avatar{border-color:var(--primary)}
+        .pet-select-card .pet-info{flex:1;min-width:0}
+        .pet-select-card .pet-name{font-weight:800;font-size:1rem;color:var(--dark)}
+        .pet-select-card .pet-meta{font-size:0.8rem;color:var(--gray-500);font-weight:500;margin-top:0.1rem}
+        .pet-select-card .pet-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;font-size:0.75rem}
+        .pet-select-card.selected .pet-arrow{background:var(--primary);color:var(--white)}
+        .vaccine-card{display:flex;align-items:center;gap:0.85rem;padding:1rem 0.75rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.5rem;cursor:pointer;transition:all 0.2s ease}
+        .vaccine-card:active{transform:scale(0.98);border-color:var(--primary)}
+        .vaccine-card.selected{border-color:var(--primary);background:var(--primary-light)}
+        .vaccine-card .vaccine-icon{width:44px;height:44px;border-radius:12px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .vaccine-card.selected .vaccine-icon{background:var(--primary);color:var(--white)}
+        .vaccine-card .vaccine-info{flex:1;min-width:0}
+        .vaccine-card .vaccine-name{font-weight:700;font-size:0.9rem;color:var(--dark);line-height:1.3}
+        .vaccine-card .vaccine-meta{font-size:0.78rem;color:var(--gray-500);font-weight:500;margin-top:0.15rem}
+        .vaccine-card .vaccine-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem}
+        .vaccine-card.selected .vaccine-arrow{background:var(--primary);color:var(--white)}
+        .ineligible-card{display:flex;align-items:center;gap:0.85rem;padding:1rem 1.1rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--gray-50);box-shadow:var(--shadow-sm);margin-bottom:0.75rem;opacity:0.7;cursor:not-allowed}
+        .ineligible-card .vaccine-icon{width:44px;height:44px;border-radius:12px;background:var(--gray-200);color:var(--gray-400);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .ineligible-card .vaccine-info{flex:1;min-width:0}
+        .ineligible-card .vaccine-name{font-weight:700;font-size:0.9rem;color:var(--gray-500);line-height:1.3}
+        .ineligible-card .ineligible-badge{display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.25rem;font-size:0.75rem;font-weight:700;color:var(--gray-400);background:var(--gray-200);padding:0.2rem 0.6rem;border-radius:50px}
+        .step-back-btn{display:inline-flex;align-items:center;gap:0.4rem;background:none;border:none;color:var(--gray-500);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;padding:0.5rem 0;margin-bottom:0;transition:color 0.2s ease}
+        .step-back-btn:active{color:var(--primary)}
+        .step-section{display:none}
+        .step-section.active{display:block;animation:fadeIn 0.3s ease}
+        .step-section.vaccine-detail-view.active{display:flex;flex-direction:column;height:auto;min-height:0}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .manufacturer-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;padding:0 1.25rem 1rem;border-bottom:1.5px solid var(--gray-100)}
+        .manufacturer-header-icon{width:48px;height:48px;border-radius:14px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+        .manufacturer-header-title{font-weight:800;font-size:1.1rem;color:var(--dark);line-height:1.3}
+        .manufacturer-header-subtitle{font-size:0.82rem;color:var(--gray-500);font-weight:500;margin-top:0.15rem}
+        .manufacturer-card{display:flex;align-items:flex-start;gap:1rem;padding:1.1rem 1.25rem;border-radius:var(--radius-md);border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.75rem;transition:all 0.2s ease;cursor:pointer}
+        .manufacturer-card:active{transform:scale(0.98);border-color:var(--primary)}
+        .manufacturer-card.selected{border-color:var(--primary);background:var(--primary-light)}
+        .manufacturer-card .manufacturer-icon{width:44px;height:44px;border-radius:12px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .manufacturer-card.selected .manufacturer-icon{background:var(--primary);color:var(--white)}
+        .manufacturer-info{flex:1;min-width:0}
+        .manufacturer-name-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem}
+        .manufacturer-name{font-weight:700;font-size:0.9rem;color:var(--dark);line-height:1.3;flex:1;min-width:0}
+        .manufacturer-price-range{font-size:0.85rem;color:var(--primary);font-weight:800}
+        .manufacturer-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--gray-300);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;margin-top:0.1rem}
+        .manufacturer-card.selected .manufacturer-check{background:var(--primary);border-color:var(--primary)}
+        .manufacturer-check i{font-size:0.75rem;color:var(--white);opacity:0;transition:opacity 0.2s ease}
+        .manufacturer-card.selected .manufacturer-check i{opacity:1}
+        .mfg-toggle-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:none;background:transparent;color:var(--gray-400);font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.25s ease;flex-shrink:0;padding:0}
+        .mfg-toggle-btn:active{color:var(--primary)}
+        .mfg-toggle-btn i{transition:transform 0.3s ease;font-size:0.85rem}
+        .mfg-toggle-btn.open i{transform:rotate(180deg)}
+        .mfg-details{max-height:0;overflow:hidden;transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1),padding 0.4s cubic-bezier(0.4,0,0.2,1),opacity 0.3s ease;opacity:0}
+        .mfg-details.open{max-height:800px;opacity:1;padding-top:0.5rem}
+        .mfg-details-inner{padding:0}
+        .mfg-details-hr{border:none;border-top:1px solid var(--gray-200);margin:0.5rem 0 0.75rem 0}
+        .mfg-dose-list{list-style:none;padding:0;margin:0 0 0.75rem 0}
+        .mfg-dose-list li{font-size:0.85rem;color:var(--gray-600);font-weight:500;margin-bottom:0.4rem;line-height:1.4}
+        .mfg-dose-list li:last-child{margin-bottom:0}
+        .mfg-detail-row{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;color:var(--gray-600);font-weight:500;margin-bottom:0.4rem}
+        .mfg-detail-row:last-child{margin-bottom:0}
+        .mfg-detail-row i{color:var(--primary);font-size:0.8rem;width:18px;text-align:center;flex-shrink:0}
+        .mfg-detail-row strong{color:var(--dark);font-weight:700}
+        .btn-primary-full{width:100%;border-radius:12px;font-weight:700;padding:0.85rem 1.5rem;border:none;background:var(--primary-gradient);color:var(--white);transition:all 0.2s ease;box-shadow:0 4px 15px rgba(255,107,74,0.3);cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.95rem}
+        .btn-primary-full:active{transform:scale(0.98)}
+        .btn-primary-full:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+        .btn-secondary-full{width:100%;border-radius:12px;font-weight:700;padding:0.85rem 1.5rem;border:2px solid var(--gray-200);background:var(--white);color:var(--gray-600);transition:all 0.2s ease;cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.95rem}
+        .btn-secondary-full:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+        .success-step{text-align:center;padding:2rem 0}
+        .success-icon{width:80px;height:80px;background:linear-gradient(135deg,var(--success),#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 8px 32px rgba(16,185,129,0.3);animation:scaleIn 0.5s ease}
+        .success-icon i{font-size:2rem;color:var(--white)}
+        .success-title{font-weight:800;font-size:1.3rem;color:var(--dark);margin-bottom:0.5rem}
+        .success-text{font-size:0.9rem;color:var(--gray-500);font-weight:500;line-height:1.5;margin-bottom:1.5rem}
+        .history-item{display:flex;align-items:center;gap:1rem;padding:1rem 0.75rem;border-radius:var(--radius-md);border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.5rem;cursor:pointer;transition:all 0.2s ease}
+        .history-item:active{transform:scale(0.98);border-color:var(--primary)}
+        .history-item .history-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+        .history-item.completed .history-icon{background:var(--success-light);color:var(--success)}
+        .history-item.running .history-icon{background:var(--info-light);color:var(--info)}
+        .history-item.expired .history-icon{background:var(--danger-light);color:var(--danger)}
+        .history-item .history-info{flex:1;min-width:0}
+        .history-item .history-name{font-weight:700;font-size:0.9rem;color:var(--dark);line-height:1.3}
+        .history-item .history-meta{font-size:0.78rem;color:var(--gray-500);font-weight:500;margin-top:0.15rem}
+        .history-item .history-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;transition:all 0.2s ease}
+        .history-item:active .history-arrow{background:var(--primary);color:var(--white)}
+        .toast-container{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:0.75rem;width:calc(100% - 2rem);max-width:400px;pointer-events:none}
+        .custom-toast{background:var(--dark);color:var(--white);padding:1rem 1.25rem;border-radius:var(--radius-md);box-shadow:var(--shadow-xl);display:flex;align-items:center;gap:0.75rem;font-weight:600;font-size:0.9rem;animation:slideDown 0.4s cubic-bezier(0.22,1,0.36,1);pointer-events:auto}
+        .custom-toast.success{background:linear-gradient(135deg,var(--success),#059669)}
+        .custom-toast.error{background:linear-gradient(135deg,var(--danger),#DC2626)}
+        .custom-toast.info{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
+        @keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+        @keyframes slideUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-100%);opacity:0}}
+        @keyframes scaleIn{from{transform:scale(0)}to{transform:scale(1)}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .animate-in{animation:fadeInUp 0.5s ease forwards;opacity:0}
+        .delay-1{animation-delay:0.1s}
+        .delay-2{animation-delay:0.2s}
+        .delay-3{animation-delay:0.3s}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+        ::-webkit-scrollbar{width:4px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:10px}
+        .screen{display:none;animation:fadeIn 0.4s ease}
+        .screen.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .empty-state{text-align:center;padding:3rem 1rem;color:var(--gray-400)}
+        .empty-state i{font-size:3rem;margin-bottom:1rem;display:block;color:var(--gray-300)}
+        .empty-state .empty-title{font-weight:700;font-size:1rem;color:var(--gray-500);margin-bottom:0.3rem}
+        .empty-state .empty-desc{font-size:0.85rem;color:var(--gray-400)}
+        .history-item.scheduled .history-icon{background:var(--warning-light);color:var(--warning)}
+        .history-item.overdue .history-icon{background:var(--danger-light);color:var(--danger)}
+        .vaccine-detail-view{display:none;animation:fadeIn 0.3s ease}
+        .vaccine-detail-view.active{display:block}
+        .modal-vaccine-header{display:flex;align-items:center;gap:1rem;margin:0.75rem 0 1rem;padding:0}
+        .modal-vaccine-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+        .modal-vaccine-icon.completed{background:var(--success-light);color:var(--success)}
+        .modal-vaccine-icon.upcoming{background:var(--warning-light);color:var(--warning)}
+        .modal-vaccine-icon.overdue{background:var(--danger-light);color:var(--danger)}
+        .modal-vaccine-icon.not-eligible,.modal-vaccine-icon.vaccine-default{background:var(--primary-light);color:var(--primary)}
+        .modal-vaccine-photo{width:52px;height:52px;border-radius:14px;object-fit:cover;border:2px solid var(--gray-200);box-shadow:var(--shadow-sm);flex-shrink:0;background:var(--white);cursor:pointer}
+        .history-status-badges{display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-top:0.28rem}
+        .history-status-badge{display:inline-flex;align-items:center;gap:0.25rem;padding:0.16rem 0.5rem;border-radius:6px;font-size:0.7rem;font-weight:800;letter-spacing:0.2px;line-height:1.2}
+        .history-status-badge.completed{background:var(--success-light);color:var(--success)}
+        .history-status-badge.overdue{background:var(--danger-light);color:var(--danger)}
+        .history-status-badge.scheduled{background:var(--warning-light);color:#B45309}
+        .history-status-badge.running{background:var(--info-light);color:var(--info)}
+        .history-status-badge.expired{background:var(--danger);color:var(--white)}
+        .modal-vaccine-title{font-weight:800;font-size:1.15rem;color:var(--dark);line-height:1.3}
+        .modal-vaccine-manufacturer{font-size:0.82rem;color:var(--gray-500);font-weight:500;margin-top:0.15rem}
+        .modal-status-banner{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.6rem 0.9rem;border-radius:10px;font-weight:700;font-size:0.85rem;margin:0 0 1rem}
+        .modal-status-banner.completed,.modal-status-banner.eligible{background:var(--success-light);color:var(--success)}
+        .modal-status-banner.upcoming{background:var(--warning-light);color:var(--warning)}
+        .modal-status-banner.overdue{background:var(--danger-light);color:var(--danger)}
+        .modal-status-banner.not-eligible{background:var(--gray-100);color:var(--gray-500)}
+        .modal-status-banner .banner-left{display:flex;align-items:center;gap:0.5rem}
+        .modal-status-banner .banner-right{font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:8px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+        .modal-status-banner.completed .banner-right.active,.modal-status-banner.eligible .banner-right.active{background:var(--success);color:var(--white)}
+        .modal-status-banner .banner-right.expired{background:var(--danger);color:var(--white)}
+        .modal-status-banner .banner-right.running{background:var(--info);color:var(--white)}
+        .modal-status-banner .banner-right.not-given{background:var(--gray-500);color:var(--white)}
+        .mfg-logo-tile{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm)}
+        .mfg-logo-tile img{width:100%;height:100%;object-fit:contain;padding:4px;background:var(--white)}
+        .mfg-logo-monogram{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;letter-spacing:0.03em;color:var(--white)}
+        .mfg-brand-row{display:flex;align-items:center;gap:0.42rem;flex-wrap:wrap;margin-top:0.2rem}
+        .mfg-company-pair{display:inline-flex;align-items:center;gap:0.38rem;white-space:nowrap}
+        .mfg-inline-logo{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;border:1px solid var(--gray-200);background:var(--white);vertical-align:middle}
+        .mfg-inline-logo img{width:100%;height:100%;object-fit:contain;padding:2px;background:var(--white)}
+        .mfg-inline-logo .mfg-logo-monogram{font-size:0.58rem;letter-spacing:0.02em}
+        .modal-dose-list{margin:0.5rem 0 0}
+        .modal-dose-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--gray-50);border-radius:12px;margin-bottom:0.5rem;border:1.5px solid var(--gray-100);transition:all 0.2s ease}
+        .modal-dose-item:hover{border-color:var(--gray-200);background:var(--white);transform:translateX(4px);box-shadow:var(--shadow-sm)}
+        .modal-dose-item:last-child{margin-bottom:0}
+        .modal-dose-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:800;flex-shrink:0}
+        .modal-dose-num.completed{background:var(--success-light);color:var(--success)}
+        .modal-dose-num.given-late{background:var(--info-light);color:var(--info)}
+        .modal-dose-num.upcoming{background:var(--warning-light);color:var(--warning)}
+        .modal-dose-num.overdue{background:var(--danger-light);color:var(--danger)}
+        .modal-dose-num.not-eligible{background:var(--gray-100);color:var(--gray-400)}
+        .modal-dose-info{flex:1;min-width:0}
+        .modal-dose-date{font-weight:700;font-size:0.9rem;color:var(--dark)}
+        .modal-dose-sub{font-size:0.78rem;color:var(--gray-400);font-weight:500;margin-top:0.1rem}
+        .modal-dose-status{font-size:0.72rem;padding:0.3rem 0.7rem;border-radius:50px;font-weight:700;white-space:nowrap}
+        .modal-dose-status.given{background:var(--success-light);color:var(--success)}
+        .modal-dose-status.given-late{background:var(--info-light);color:var(--info)}
+        .modal-dose-status.scheduled{background:var(--warning-light);color:var(--warning)}
+        .modal-dose-status.overdue{background:var(--danger-light);color:var(--danger)}
+        .modal-dose-status.not-eligible{background:var(--gray-100);color:var(--gray-400)}
+        .important-info-section{margin:1.25rem 0 0;padding:1rem 0 2rem;border-top:1.5px solid var(--gray-100)}
+        .important-info-heading{font-weight:800;font-size:0.95rem;color:var(--dark);margin-bottom:0.75rem;padding-bottom:0.4rem;border-bottom:2px solid var(--primary);display:inline-block}
+        .important-info-list{list-style:none;padding:0;margin:0}
+        .important-info-list li{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.85rem;color:var(--gray-600);font-weight:600;padding:0.4rem 0;line-height:1.5}
+        .important-info-list li i{color:var(--primary);font-size:0.85rem;margin-top:0.15rem;flex-shrink:0}
+        .important-info-list li strong{color:var(--dark);font-weight:700}
+        .important-info-list li .revaccine-text{color:var(--danger);font-weight:700}
+        body.sheet-open{overflow:hidden}
+        .download-success-inline{text-align:center;padding:2rem 0;display:none}
+        .download-success-inline.active{display:block;animation:fadeIn 0.4s ease}
+        .download-success-inline .download-success-icon{margin-top:0}
+        .download-success-icon{width:80px;height:80px;background:linear-gradient(135deg,var(--success),#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 8px 32px rgba(16,185,129,0.3);animation:scaleIn 0.5s ease}
+        .download-success-icon i{font-size:2rem;color:var(--white)}
+        .download-success-title{font-weight:800;font-size:1.3rem;color:var(--dark);margin-bottom:0.5rem}
+        .download-success-text{font-size:0.9rem;color:var(--gray-500);font-weight:500;line-height:1.5;margin-bottom:1.5rem}
+        .reminder-card{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border-radius:var(--radius-md);border:2px solid var(--warning);background:linear-gradient(135deg,var(--warning-light) 0%,#FEF9C7 100%);box-shadow:var(--shadow-sm);margin-bottom:1.25rem;cursor:pointer;transition:all 0.2s ease;position:relative;overflow:hidden}
+        .reminder-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--warning)}
+        .reminder-card.success::before{background:var(--success)}
+        .reminder-card.danger{border-color:var(--danger);background:linear-gradient(135deg,var(--danger-light) 0%,#FEE2E2 100%)}
+        .reminder-card.danger::before{background:var(--danger)}
+        .reminder-card:active{transform:scale(0.98)}
+        .reminder-card .reminder-icon{width:44px;height:44px;border-radius:12px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;box-shadow:var(--shadow-sm)}
+        .reminder-card .reminder-icon{color:var(--warning)}
+        .reminder-card.danger .reminder-icon{color:var(--danger)}
+        .reminder-card .reminder-info{flex:1;min-width:0}
+        .reminder-card .reminder-title{font-weight:800;font-size:0.9rem;color:var(--dark);line-height:1.3}
+        .reminder-card .reminder-meta{font-size:0.78rem;color:var(--gray-600);font-weight:500;margin-top:0.15rem}
+        .reminder-card .reminder-arrow{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;color:var(--gray-600)}
+        .standard-list-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 0.75rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.5rem;cursor:pointer;transition:all 0.2s ease;width:100%}
+        .standard-list-card:active{transform:scale(0.98);border-color:var(--primary);background:var(--primary-light)}
+        .standard-list-card .list-card-logo{width:52px;height:52px;border-radius:var(--radius-sm);object-fit:cover;border:2px solid var(--gray-100);flex-shrink:0}
+        .standard-list-card .list-card-icon{width:52px;height:52px;border-radius:var(--radius-sm);background:var(--primary-gradient);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 3px 12px rgba(255,107,74,0.25)}
+        .standard-list-card .list-card-info{flex:1;min-width:0}
+        .standard-list-card .list-card-title{font-weight:800;font-size:1rem;color:var(--dark);line-height:1.3}
+        .standard-list-card .list-card-desc{font-size:0.8rem;color:var(--gray-500);font-weight:500;margin-top:0.1rem}
+        .standard-list-card .list-card-meta{display:flex;align-items:center;gap:0.5rem;margin-top:0.35rem;flex-wrap:wrap}
+        .list-card-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;font-size:0.75rem}
+        .standard-list-card:active .list-card-arrow,.campaign-list-card:active .list-card-arrow{background:var(--primary);color:var(--white)}
+        .campaign-list-card{display:flex;flex-direction:column;padding:1.1rem 0.75rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.5rem;transition:all 0.2s ease;width:100%;cursor:pointer}
+        .campaign-list-card:active{border-color:var(--primary);background:var(--primary-light)}
+        .campaign-list-card .campaign-top{display:flex;align-items:center;gap:1rem}
+        .campaign-list-card .campaign-icon{width:52px;height:52px;border-radius:var(--radius-sm);background:var(--primary-gradient);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 3px 12px rgba(255,107,74,0.25)}
+        .campaign-list-card .campaign-info{flex:1;min-width:0}
+        .campaign-list-card .campaign-title{font-weight:800;font-size:1rem;color:var(--dark);line-height:1.3}
+        .campaign-list-card .campaign-desc{font-size:0.8rem;color:var(--gray-500);font-weight:500;margin-top:0.1rem}
+        .campaign-list-card .campaign-meta{display:flex;align-items:center;gap:0.5rem;margin-top:0.35rem;flex-wrap:wrap}
+        .campaign-list-card .campaign-actions{display:none}
+        .pagination-bar{display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.5rem 0;margin-top:0}
+        .pagination-btn{min-width:36px;height:36px;border-radius:10px;border:2px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;padding:0 0.5rem}
+        .pagination-btn:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light);transform:scale(0.95)}
+        .pagination-btn.active{background:var(--primary);border-color:var(--primary);color:var(--white)}
+        .pagination-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;border-color:var(--gray-200);color:var(--gray-400);background:var(--gray-50)}
+        .pagination-info{font-size:0.8rem;color:var(--gray-500);font-weight:600;text-align:center;margin-top:0}
+        .history-download-btn{display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:0.85rem;border:2px dashed var(--primary);border-radius:12px;background:var(--primary-light);color:var(--primary);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s ease;margin-bottom:1rem}
+        .history-download-btn:active{background:var(--primary);color:var(--white);transform:scale(0.98)}
+        .history-download-btn i{font-size:1.1rem}
+        .photo-viewer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(10px);z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;padding:1rem}
+        .photo-viewer-overlay.active{display:flex}
+        .photo-viewer-overlay.closing{opacity:0;transition:opacity 0.3s ease}
+        .photo-viewer-img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:12px}
+        .photo-viewer-close{position:absolute;top:1rem;right:1rem;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);color:var(--white);border:none;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;transition:all 0.2s ease}
+        .photo-viewer-close:active{background:rgba(255,255,255,0.3);transform:scale(0.9)}
+        .photo-viewer-caption{color:var(--white);font-size:0.9rem;font-weight:600;margin-top:1rem;text-align:center;opacity:0.8}
+        .rating-stars{display:inline-flex;align-items:center;gap:0.1rem}
+        .rating-stars i{font-size:0.75rem}
+        .rating-stars .filled{color:var(--warning)}
+        .rating-stars .empty{color:var(--gray-300)}
+        .clinic-rating-badge{display:inline-flex;align-items:center;gap:0.3rem;background:var(--warning-light);color:var(--warning);padding:0.3rem 0.7rem;border-radius:50px;font-size:0.8rem;font-weight:800}
+        .open-status-badge{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:50px}
+        .open-status-badge.open{background:var(--success-light);color:var(--success)}
+        .open-status-badge.closed{background:var(--danger-light);color:var(--danger)}
+        .campaign-status-badge{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:50px}
+        .campaign-status-badge.upcoming{background:var(--success-light);color:var(--success)}
+        .campaign-status-badge.ongoing{background:var(--warning-light);color:var(--warning)}
+        .campaign-status-badge.ended{background:var(--danger-light);color:var(--danger)}
+        .doctor-status{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.72rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:50px}
+        .doctor-status.available{background:var(--success-light);color:var(--success)}
+        .doctor-status.busy{background:var(--warning-light);color:var(--warning)}
+        .doctor-status.offline{background:var(--gray-100);color:var(--gray-400)}
+        .services-tags{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem}
+        .service-tag{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.72rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:50px;background:var(--primary-light);color:var(--primary)}
+        .service-tag i{font-size:0.65rem}
+        .review-form-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);z-index:3000;display:none;align-items:flex-end;justify-content:center}
+        .review-form-overlay.active{display:flex}
+        .review-form-overlay.closing{opacity:0;transition:opacity 0.3s ease}
+        .review-form-container{background:var(--white);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-height:90vh;padding:1.5rem;animation:slideUpForm 0.3s ease}
+        .review-form-container.closing{animation:slideDownForm 0.3s ease forwards}
+        @keyframes slideUpForm{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        @keyframes slideDownForm{from{transform:translateY(0)}to{transform:translateY(100%)}}
+        .review-form-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+        .review-form-title{font-weight:800;font-size:1.1rem;color:var(--dark)}
+        .review-form-close{width:36px;height:36px;border-radius:10px;border:none;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem}
+        .review-form-close:active{background:var(--danger-light);color:var(--danger)}
+        .star-rating-input{display:flex;gap:0.5rem;margin-bottom:1rem;justify-content:center}
+        .star-rating-input i{font-size:2rem;color:var(--gray-300);cursor:pointer;transition:all 0.2s ease}
+        .star-rating-input i.active{color:var(--warning)}
+        .star-rating-input i:active{transform:scale(0.9)}
+        .review-textarea{width:100%;padding:1rem;border:2px solid var(--gray-200);border-radius:12px;background:var(--white);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:500;color:var(--dark);resize:none;min-height:120px;margin-bottom:1rem;outline:none;transition:all 0.25s ease}
+        .review-textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(255,107,74,0.1)}
+        .review-textarea::placeholder{color:var(--gray-400)}
+        .review-submit-btn{width:100%;padding:0.85rem;border:none;border-radius:12px;background:var(--primary-gradient);color:var(--white);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s ease;box-shadow:0 4px 15px rgba(255,107,74,0.3)}
+        .review-submit-btn:active{transform:scale(0.98)}
+        .see-more-btn{width:100%;padding:0.75rem;border:2px dashed var(--gray-300);border-radius:12px;background:var(--gray-50);color:var(--gray-500);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;text-align:center;margin-top:0.5rem}
+        .see-more-btn:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+        .search-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.25rem;border-radius:var(--radius-md);border:2px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.75rem;cursor:pointer;transition:all 0.2s ease;width:100%}
+        .search-card:active{transform:scale(0.98);border-color:var(--primary);background:var(--primary-light)}
+        .search-card .search-card-icon{width:52px;height:52px;border-radius:var(--radius-sm);background:var(--primary-gradient);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 3px 12px rgba(255,107,74,0.25)}
+        .search-card .search-card-info{flex:1;min-width:0}
+        .search-card .search-card-title{font-weight:800;font-size:1rem;color:var(--dark);line-height:1.3}
+        .search-card .search-card-desc{font-size:0.8rem;color:var(--gray-500);font-weight:500;margin-top:0.1rem}
+        .search-card .search-card-arrow{width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;font-size:0.75rem}
+        .search-card:active .search-card-arrow{background:var(--primary);color:var(--white)}
+        .full-page-search-header{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;background:var(--white);border-bottom:1px solid var(--gray-100);flex-shrink:0}
+        .full-page-search-body{flex:1;overflow-y:auto;padding:0;position:relative}
+        .full-page-search-input-wrapper{position:relative;width:100%;flex:1}
+        .full-page-search-input-wrapper i.search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:0.95rem;pointer-events:none;z-index:2}
+        .full-page-search-input{width:100%;padding:0.85rem 2.7rem 0.85rem 2.7rem;border:2px solid var(--gray-200);border-radius:var(--radius-md);background:var(--white);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;color:var(--dark);transition:all 0.25s ease;outline:none}
+        .full-page-search-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(255,107,74,0.1)}
+        .full-page-search-input::placeholder{color:var(--gray-400);font-weight:500}
+        .full-page-search-clear{position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;border:none;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;z-index:3}
+        .full-page-search-clear:active{background:var(--danger-light);color:var(--danger);transform:translateY(-50%) scale(0.95)}
+        .full-page-search-clear.hidden{display:none}
+        .sticky-search-bar{position:sticky;top:0;z-index:10;background:var(--white);padding:0.5rem 1.25rem;border-bottom:1px solid var(--gray-100)}
+        .search-content-wrapper{padding:0 0.5rem 0.5rem}
+        .history-list-wrapper{padding:0 0.5rem 0.5rem;min-height:0}
+        .history-content-area{display:flex;flex-direction:column}
+        .check-pet-list-wrapper{padding:0 1.25rem 2rem}
+        .check-vaccine-list-wrapper{padding:0 0.5rem 0.5rem}
+        .pet-selection-wrapper{padding:0 1.25rem 0.5rem}
+        .step-section .check-vaccine-list-wrapper{padding:0 1.25rem 0.5rem}
+        .step-section .pet-selection-wrapper{padding:0 1.25rem 0.5rem}
+        .step-section .history-list-wrapper{padding:0 1.25rem}
+        .step-section .tab-bar{margin:0 1.25rem 1rem}
+        .step-section .manufacturer-header{padding:0 1.25rem 1rem}
+        .step-section-title{font-size:0.85rem;color:var(--gray-500);font-weight:500;padding:0.75rem 1.25rem 1rem}
+        #history-full-step-detail .history-list-wrapper{padding:0 1.25rem 0.5rem}
+        #check-full-step-mfg-detail .check-vaccine-list-wrapper{padding:0 1.25rem 0.5rem}
+        .inline-form-group{margin-bottom:0.75rem}
+        .inline-form-label{font-size:0.8rem;font-weight:700;color:var(--gray-600);margin-bottom:0.3rem;display:block}
+        .inline-form-input{width:100%;padding:0.75rem 1rem;border:2px solid var(--gray-200);border-radius:12px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;color:var(--dark);background:var(--white);outline:none;transition:all 0.2s ease}
+        .inline-form-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(255,107,74,0.1)}
+        .inline-form-input[readonly]:focus{border-color:var(--gray-200);box-shadow:none}
+        .inline-form-input[readonly]{cursor:default;background:var(--gray-50)}
+        .inline-form-input::placeholder{color:var(--gray-400);font-weight:500}
+        .inline-form-row{display:flex;gap:0.5rem}
+        .inline-form-row .inline-form-group{flex:1}
+        .administered-btn{display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:0.85rem;border:2px dashed var(--success);border-radius:12px;background:var(--success-light);color:var(--success);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s ease;margin-bottom:0.75rem}
+        .administered-btn:active{background:var(--success);color:var(--white);transform:scale(0.98)}
+        .administered-btn i{font-size:1.1rem}
+        .dose-admin-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.4rem 0.9rem;border:2px solid var(--success);border-radius:50px;background:var(--success-light);color:var(--success);font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;white-space:nowrap}
+        .dose-admin-btn:active{background:var(--success);color:var(--white);transform:scale(0.95)}
+        .modal-dose-item .dose-admin-btn{margin-left:0.5rem}
+        .pets-list-search-bar{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;background:var(--white);border-radius:var(--radius-md);padding:0.5rem 1rem;border:2px solid var(--gray-200);transition:all 0.2s ease}
+        .pets-list-search-bar:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,107,74,0.1)}
+        .pets-list-search-bar i{color:var(--gray-400);font-size:1rem}
+        .pets-list-search-bar input{flex:1;border:none;background:transparent;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;color:var(--dark);outline:none}
+        .pets-list-search-bar input::placeholder{color:var(--gray-400);font-weight:500}
+        .pets-list-search-bar .clear-search-btn{width:28px;height:28px;border-radius:8px;border:none;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.75rem;cursor:pointer;transition:all 0.2s ease;flex-shrink:0}
+        .pets-list-search-bar .clear-search-btn:active{background:var(--danger-light);color:var(--danger)}
+        @media (max-width:1023px){.hamburger-btn,.sidebar,.sidebar-overlay{display:none!important}}
+        @media (min-width:1024px){.hamburger-btn{display:none!important}.sidebar{left:0!important;position:fixed;width:280px;max-width:280px;box-shadow:none;border-right:1px solid var(--gray-200);z-index:100}.sidebar-overlay{display:none!important}.app-header{margin-left:280px;width:calc(100% - 280px)}.main-content{margin-left:280px;width:calc(100% - 280px);padding-bottom:2rem}.bottom-nav{display:none!important}.fab-container{right:2rem;bottom:90px}.sidebar-close{display:none}.sidebar-header{padding-top:1.5rem}.sheet-overlay{left:280px;background:rgba(15,23,42,0.3)}.sheet-container{left:auto;right:-500px;top:0;bottom:0;max-height:100vh;width:420px;max-width:420px;border-radius:0;border-left:1px solid var(--gray-200);box-shadow:-4px 0 24px rgba(15,23,42,0.1)}.sheet-container.active{right:0;bottom:0}.sheet-container.closing{right:-500px;bottom:0}.sheet-handle-bar{display:none}.toast-container{left:calc(50% + 140px);max-width:400px}.full-page-overlay{left:280px;width:calc(100% - 280px)}.review-form-overlay{left:280px}#historyFullBottomBar{left:280px!important;width:calc(100% - 280px)!important}}
+        /* ---- LOGOUT MODAL ---- */
+        .logout-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:4000;display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity 0.25s ease}
+        .logout-overlay.active{display:flex;opacity:1}
+        .logout-overlay.closing{opacity:0}
+        .logout-overlay.closing .logout-container{animation:slideDownForm 0.25s ease forwards}
+        .logout-container{background:var(--white);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-width:480px;padding:1.5rem 1.5rem 1.25rem;animation:slideUpForm 0.3s ease;text-align:center}
+        .logout-icon{width:64px;height:64px;border-radius:50%;background:var(--danger-light);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem}
+        .logout-title{font-weight:800;font-size:1.2rem;color:var(--dark);margin-bottom:0.4rem}
+        .logout-text{font-size:0.9rem;color:var(--gray-500);font-weight:500;line-height:1.5;margin-bottom:1.5rem}
+        .logout-actions{display:flex;gap:0.75rem}
+        .logout-btn-cancel{flex:1;padding:0.85rem;border:2px solid var(--gray-200);border-radius:12px;background:var(--white);color:var(--gray-600);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s ease}
+        .logout-btn-cancel:active{background:var(--gray-100);transform:scale(0.98)}
+        .logout-btn-confirm{flex:1;padding:0.85rem;border:none;border-radius:12px;background:var(--danger);color:var(--white);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;box-shadow:0 4px 15px rgba(239,68,68,0.3)}
+        .logout-btn-confirm:active{transform:scale(0.98);background:#DC2626}
+        @media (min-width:1024px){
+            .logout-overlay{left:280px;align-items:center;justify-content:center}
+            .logout-container{border-radius:var(--radius-lg);max-width:420px;padding:2rem;animation:scaleIn 0.25s ease}
+            .logout-actions{flex-direction:column-reverse}
+        }
+        /* ---- OWNER PROFILE ---- */
+        .owner-profile-avatar-edit{position:absolute;bottom:8px;right:8px;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--white);border:3px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:0.75rem;cursor:pointer;z-index:4;box-shadow:var(--shadow-sm)}
+        .owner-profile-avatar-edit:active{transform:scale(0.9)}
+        .owner-danger-btn{width:100%;padding:0.85rem;border:2px solid var(--danger);border-radius:12px;background:var(--danger-light);color:var(--danger);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s ease}
+        .owner-danger-btn:active{background:var(--danger);color:var(--white);transform:scale(0.98)}
+        /* ---- SETTINGS PROFILE SUMMARY & ACTION CARDS ---- */
+        .settings-owner-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.15rem;box-shadow:var(--shadow-sm)}
+        .settings-owner-top{display:flex;align-items:center;gap:0.95rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--gray-100)}
+        .settings-owner-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--primary-light);background:var(--gray-100);flex-shrink:0;cursor:pointer;box-shadow:var(--shadow-sm)}
+        .settings-owner-identity{flex:1;min-width:0}
+        .settings-owner-name{font-weight:800;font-size:1.1rem;color:var(--dark);line-height:1.25;word-break:break-word}
+        .settings-owner-role{font-size:0.78rem;color:var(--gray-500);font-weight:600;margin-top:0.15rem}
+        .settings-owner-edit-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--gray-200);background:var(--gray-50);color:var(--gray-600);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.85rem;flex-shrink:0;transition:all 0.2s ease}
+        .settings-owner-edit-btn:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light);transform:scale(0.95)}
+        .settings-owner-details{display:flex;flex-direction:column;gap:0.6rem}
+        .settings-owner-detail-row{display:flex;align-items:center;gap:0.7rem;font-size:0.86rem;color:var(--dark);font-weight:600;word-break:break-word}
+        .settings-owner-detail-icon{width:30px;height:30px;border-radius:9px;background:var(--gray-100);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0}
+        .settings-owner-detail-label{font-size:0.74rem;color:var(--gray-400);font-weight:600;display:block;line-height:1.1}
+        .settings-owner-detail-val{font-size:0.86rem;color:var(--dark);font-weight:700;line-height:1.3}
+        .settings-actions-section-label{font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);margin:0 0.25rem 0.6rem}
+        .settings-action-card{display:flex;align-items:center;gap:0.9rem;width:100%;padding:1rem 1.1rem;border-radius:var(--radius-md);border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:0.75rem;cursor:pointer;transition:all 0.2s ease;text-align:left;font-family:'Outfit',sans-serif}
+        .settings-action-card:hover{border-color:var(--gray-300)}
+        .settings-action-card:active{transform:scale(0.985);border-color:var(--primary);background:var(--primary-light)}
+        .settings-action-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .settings-action-icon.primary{background:var(--primary-light);color:var(--primary)}
+        .settings-action-icon.secondary{background:#FEF3C7;color:#D97706}
+        .settings-action-icon.danger{background:var(--danger-light);color:var(--danger)}
+        .settings-action-info{flex:1;min-width:0}
+        .settings-action-title{font-weight:800;font-size:0.95rem;color:var(--dark);line-height:1.25}
+        .settings-action-desc{font-size:0.78rem;color:var(--gray-500);font-weight:500;margin-top:0.15rem;line-height:1.35}
+        .settings-action-arrow{width:28px;height:28px;border-radius:50%;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.72rem;flex-shrink:0;transition:all 0.2s ease}
+        .settings-action-card.danger{border-color:#FECACA}
+        .settings-action-card.danger .settings-action-title{color:var(--danger)}
+        .settings-action-card.danger .settings-action-arrow{background:var(--danger-light);color:var(--danger)}
+        .settings-action-card.danger:active{border-color:var(--danger);background:var(--danger-light)}
+        /* ---- MODAL FOR DELETE CONFIRMATION (CENTRED ON DESKTOP) ---- */
+        .delete-modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);z-index:5000;display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity 0.25s ease}
+        .delete-modal-overlay.active{display:flex;opacity:1}
+        .delete-modal-overlay.closing{opacity:0}
+        .delete-modal-container{background:var(--white);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-width:480px;padding:1.5rem 1.5rem 1.25rem;animation:slideUpForm 0.3s ease;text-align:center}
+        .delete-modal-icon{width:64px;height:64px;border-radius:50%;background:var(--danger-light);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem}
+        .delete-modal-title{font-weight:800;font-size:1.2rem;color:var(--dark);margin-bottom:0.4rem}
+        .delete-modal-text{font-size:0.9rem;color:var(--gray-500);font-weight:500;line-height:1.5;margin-bottom:1.5rem}
+        .delete-modal-actions{display:flex;gap:0.75rem}
+        .delete-btn-cancel{flex:1;padding:0.85rem;border:2px solid var(--gray-200);border-radius:12px;background:var(--white);color:var(--gray-600);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s ease}
+        .delete-btn-cancel:active{background:var(--gray-100);transform:scale(0.98)}
+        .delete-btn-confirm{flex:1;padding:0.85rem;border:none;border-radius:12px;background:var(--danger);color:var(--white);font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s ease;box-shadow:0 4px 15px rgba(239,68,68,0.3)}
+        .delete-btn-confirm:active{transform:scale(0.98);background:#DC2626}
+        @media (min-width:1024px){
+            .delete-modal-overlay{left:280px;align-items:center;justify-content:center}
+            .delete-modal-container{border-radius:var(--radius-lg);max-width:420px;padding:2rem;animation:scaleIn 0.25s ease}
+            .delete-modal-actions{flex-direction:column-reverse}
+        }
+        .delete-page-body{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:1.25rem}
+        .delete-page-stack{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:1.1rem}
+        .delete-summary-card{display:flex;align-items:flex-start;gap:0.9rem;background:var(--white);border:1.5px solid var(--gray-200);border-radius:16px;padding:1.1rem;box-shadow:var(--shadow-sm);text-align:left}
+        .delete-summary-icon{width:46px;height:46px;border-radius:14px;background:var(--danger-light);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+        .delete-summary-title{font-weight:800;font-size:1.05rem;color:var(--dark);line-height:1.3;margin-bottom:0.25rem}
+        .delete-summary-text{font-size:0.86rem;color:var(--gray-500);font-weight:500;line-height:1.45;margin:0}
+        .delete-warning-card{display:flex;align-items:flex-start;gap:0.8rem;background:#FEF2F2;border:1.5px solid #FECACA;border-radius:16px;padding:1rem 1.1rem;text-align:left}
+        .delete-warning-icon{width:34px;height:34px;border-radius:10px;background:var(--white);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:0.95rem;flex-shrink:0;box-shadow:var(--shadow-sm)}
+        .delete-warning-title{font-weight:800;font-size:0.88rem;color:#991B1B;line-height:1.3;margin-bottom:0.2rem}
+        .delete-warning-text{font-size:0.82rem;color:#B91C1C;font-weight:600;line-height:1.48;margin:0}
+        /* ---- AUTOCOMPLETE / DATALIST STYLING ---- */
+        .autocomplete-wrapper{position:relative}
+        .autocomplete-hint{font-size:0.7rem;color:var(--gray-400);font-weight:500;margin-top:0.2rem;display:block}
+        .edit-btn{width:32px;height:32px;border-radius:8px;border:none;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;flex-shrink:0;margin-left:0.25rem}
+        .edit-btn:active{background:var(--primary);color:var(--white);transform:scale(0.9)}
+        .history-item .edit-btn{opacity:0.8}
+        .history-item .edit-btn:hover{opacity:1}
+        .dose-edit-btn{width:24px;height:24px;border-radius:6px;border:none;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:0.65rem;cursor:pointer;transition:all 0.2s ease;flex-shrink:0;margin-left:0.25rem}
+        .dose-edit-btn:active{background:var(--primary);color:var(--white);transform:scale(0.9)}
+        .dose-admin-btn + .dose-edit-btn{margin-left:0.3rem}
+        .modal-dose-item .dose-actions{display:flex;align-items:center;gap:0.3rem;flex-shrink:0}
+        /* ---- HOME PETS 2-COLUMN RECTANGULAR GRID ---- */
+        .home-pets-section{margin-top:0.85rem;margin-bottom:0.5rem}
+        .home-pets-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+        .home-pets-title{font-weight:800;font-size:1.05rem;color:var(--dark);display:flex;align-items:center;gap:0.45rem}
+        .home-pets-count{font-size:0.75rem;font-weight:700;color:var(--gray-500)}
+        .home-pets-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem}
+        .home-pet-card{position:relative;border-radius:16px;padding:0.85rem;border:1.5px solid var(--gray-200);background:var(--white);box-shadow:var(--shadow-sm);cursor:pointer;transition:transform 0.18s ease,box-shadow 0.18s ease,border-color 0.18s ease;display:flex;flex-direction:column;justify-content:space-between;min-height:122px;min-width:0;overflow:hidden}
+        .home-pet-card:active{transform:scale(0.97)}
+        .home-pet-card.protected{border-color:#6EE7B7;background:linear-gradient(135deg,#ECFDF5 0%,#D1FAE5 100%)}
+        .home-pet-card.attention{border-color:#FCA5A5;background:linear-gradient(135deg,#FEF2F2 0%,#FEE2E2 100%)}
+        .home-pet-card.unvaccinated{border-color:#FCD34D;background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 100%)}
+        .home-pet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem}
+        .home-pet-photo{width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid rgba(255,255,255,0.9);box-shadow:0 2px 8px rgba(15,23,42,0.1);flex-shrink:0;background:var(--white)}
+        .home-pet-shield{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0}
+        .home-pet-card.protected .home-pet-shield{background:var(--success);color:var(--white);box-shadow:0 3px 10px rgba(16,185,129,0.28)}
+        .home-pet-card.attention .home-pet-shield{background:rgba(239,68,68,0.14);color:var(--danger)}
+        .home-pet-card.unvaccinated .home-pet-shield{background:rgba(245,158,11,0.16);color:#B45309}
+        .home-pet-name{font-weight:800;font-size:0.95rem;color:var(--dark);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .home-pet-meta{font-size:0.74rem;color:var(--gray-600);font-weight:600;margin-top:0.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .home-pet-status{display:flex;align-items:center;gap:0.32rem;font-size:0.74rem;font-weight:800;margin-top:0.45rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .home-pet-card.protected .home-pet-status{color:#047857}
+        .home-pet-card.attention .home-pet-status{color:#B91C1C}
+        .home-pet-card.unvaccinated .home-pet-status{color:#B45309}
+        .home-add-pet-card{border-radius:16px;padding:0.85rem;border:2px dashed rgba(255,107,74,0.45);background:linear-gradient(135deg,#FFF7F5 0%,#FFF0EB 100%);cursor:pointer;transition:transform 0.18s ease,border-color 0.18s ease,background 0.18s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.4rem;min-height:122px;min-width:0}
+        .home-add-pet-card:active{transform:scale(0.97);border-color:var(--primary);background:var(--primary-light)}
+        .home-add-pet-icon{width:40px;height:40px;border-radius:12px;background:var(--primary-gradient);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 4px 12px rgba(255,107,74,0.28)}
+        .home-add-pet-title{font-weight:800;font-size:0.9rem;color:var(--primary-dark)}
+        .home-add-pet-sub{font-size:0.72rem;color:var(--gray-500);font-weight:600}
+        #reminderCardContainer{margin-top:0.25rem}
+        /* ---- NOTIFICATIONS SHEET ---- */
+        .notif-item{display:flex;align-items:flex-start;gap:0.85rem;padding:0.95rem 1rem;border-radius:16px;border:1.5px solid var(--gray-200);background:var(--white);margin-bottom:0.7rem;cursor:pointer;transition:transform 0.18s ease,border-color 0.18s ease}
+        .notif-item:active{transform:scale(0.98)}
+        .notif-item.completed{border-color:#A7F3D0;background:linear-gradient(135deg,#ECFDF5 0%,#F0FDF4 100%)}
+        .notif-item.overdue,.notif-item.expired{border-color:#FECACA;background:linear-gradient(135deg,#FEF2F2 0%,#FFF5F5 100%)}
+        .notif-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+        .notif-item.completed .notif-icon{background:var(--success);color:var(--white)}
+        .notif-item.overdue .notif-icon,.notif-item.expired .notif-icon{background:var(--danger);color:var(--white)}
+        .notif-body{flex:1;min-width:0}
+        .notif-top-row{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.2rem}
+        .notif-tag{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.4px}
+        .notif-item.completed .notif-tag{color:#047857}
+        .notif-item.overdue .notif-tag,.notif-item.expired .notif-tag{color:#B91C1C}
+        .notif-title{font-weight:800;font-size:0.9rem;color:var(--dark);line-height:1.3}
+        .notif-meta{font-size:0.78rem;color:var(--gray-600);font-weight:500;margin-top:0.2rem;line-height:1.35}
+        .notif-arrow{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.85);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.72rem;flex-shrink:0;margin-top:0.1rem}
+        /* ---- REVIEW ACTIONS & APPOINTMENT SHEET ---- */
+        .settings-action-icon.info{background:#DBEAFE;color:#2563EB}
+        .settings-action-icon.success{background:#D1FAE5;color:#059669}
+        .review-card-actions{display:flex;align-items:center;gap:0.4rem;margin-top:0.65rem;padding-top:0.55rem;border-top:1px dashed var(--gray-200);justify-content:flex-end}
+        .review-action-btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.35rem 0.7rem;border-radius:8px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--dark);font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.18s ease}
+        .review-action-btn.edit{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}
+        .review-action-btn.delete{border-color:#FECACA;background:#FEF2F2;color:#DC2626}
+        .review-action-btn:active{transform:scale(0.95)}
+        .apt-confirm-notice{display:flex;align-items:flex-start;gap:0.75rem;padding:0.95rem 1rem;border-radius:14px;background:#ECFDF5;border:1.5px solid #A7F3D0;color:#065F46;font-size:0.88rem;font-weight:600;line-height:1.48;margin-bottom:1.1rem}
+        .apt-confirm-notice i{color:#10B981;font-size:1.25rem;margin-top:0.1rem;flex-shrink:0}
+        .user-activity-card{border-radius:16px;border:1.5px solid var(--gray-200);background:var(--white);padding:0.95rem 1rem;margin-bottom:0.75rem;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform 0.18s ease,border-color 0.18s ease}
+        .user-activity-card:active{transform:scale(0.985);border-color:var(--primary)}
+        .user-activity-top{display:flex;align-items:center;gap:0.75rem}
+        .user-activity-avatar{width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1.5px solid var(--gray-100)}
+        .user-activity-info{flex:1;min-width:0}
+        .user-activity-name{font-weight:800;font-size:0.95rem;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .user-activity-sub{font-size:0.78rem;color:var(--gray-500);font-weight:600;margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        /* ---- UNIFIED FIND DIRECTORY & LEGAL / SUPPORT PAGES ---- */
+        .find-sticky-top{position:sticky;top:0;z-index:10;background:var(--white);border-bottom:1px solid var(--gray-100);padding:0.75rem 1.25rem 0.75rem}
+        .find-tab-bar{display:flex;gap:0.45rem;background:var(--gray-100);padding:0.35rem;border-radius:14px;margin-bottom:0.7rem}
+        .find-tab-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;min-height:42px;padding:0.55rem 0.5rem;border:none;border-radius:10px;background:transparent;font-family:'Outfit',sans-serif;font-size:0.84rem;font-weight:700;color:var(--gray-500);cursor:pointer;transition:all 0.2s ease;white-space:nowrap}
+        .find-tab-btn i{font-size:0.86rem}
+        .find-tab-btn.active{background:var(--white);color:var(--primary);box-shadow:0 2px 8px rgba(15,23,42,0.07)}
+        .settings-info-shell{max-width:720px;margin:0 auto;padding:1.25rem 1.15rem 2.5rem;display:flex;flex-direction:column;gap:0.9rem}
+        .settings-info-hero{background:var(--white);border:1.5px solid var(--gray-200);border-radius:20px;padding:1.25rem;display:flex;align-items:center;gap:1rem;box-shadow:var(--shadow-sm)}
+        .settings-info-hero-icon{width:54px;height:54px;border-radius:16px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0}
+        .settings-info-hero-icon.info{background:#EFF6FF;color:#2563EB}
+        .settings-info-hero-icon.secondary{background:var(--secondary-light);color:var(--secondary)}
+        .settings-info-hero-icon.success{background:#ECFDF5;color:#059669}
+        .settings-info-hero-title{font-weight:900;font-size:1.15rem;color:var(--dark);line-height:1.25}
+        .settings-info-hero-sub{font-size:0.82rem;color:var(--gray-500);font-weight:600;margin-top:0.2rem;line-height:1.4}
+        .settings-info-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:18px;padding:1.15rem 1.2rem;box-shadow:var(--shadow-sm)}
+        .settings-info-card-title{font-weight:800;font-size:0.98rem;color:var(--dark);margin-bottom:0.45rem;display:flex;align-items:center;gap:0.5rem}
+        .settings-info-card-title i{color:var(--primary);font-size:0.92rem}
+        .settings-info-card-text{font-size:0.86rem;color:var(--gray-600);font-weight:500;line-height:1.6}
+        .settings-info-list{list-style:none;padding:0;margin:0.55rem 0 0;display:flex;flex-direction:column;gap:0.48rem}
+        .settings-info-list li{display:flex;align-items:flex-start;gap:0.55rem;font-size:0.85rem;color:var(--gray-600);font-weight:500;line-height:1.5}
+        .settings-info-list li i{color:var(--primary);font-size:0.78rem;margin-top:0.28rem;flex-shrink:0}
+        .support-contact-card{display:flex;align-items:center;gap:0.85rem;padding:0.95rem 1rem;border-radius:16px;border:1.5px solid var(--gray-200);background:var(--white);text-decoration:none;color:var(--dark);box-shadow:var(--shadow-sm);transition:all 0.2s ease}
+        .support-contact-card:active{transform:scale(0.985);border-color:var(--primary);background:var(--primary-light)}
+        .support-contact-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .support-contact-icon.email{background:var(--primary-light);color:var(--primary)}
+        .support-contact-icon.whatsapp{background:#ECFDF5;color:#16A34A}
+        .support-contact-icon.facebook{background:#EFF6FF;color:#1877F2}
+        .support-contact-meta{flex:1;min-width:0}
+        .support-contact-label{font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--gray-400)}
+        .support-contact-value{font-size:0.92rem;font-weight:800;color:var(--dark);margin-top:0.1rem;word-break:break-word}
+        .support-contact-arrow{width:28px;height:28px;border-radius:50%;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:0.72rem;flex-shrink:0}
+        @media (min-width:1024px){
+            .home-pets-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+        }
+        @media (max-width:360px){
+            .home-pets-grid{gap:0.55rem}
+            .home-pet-card,.home-add-pet-card{padding:0.7rem;min-height:112px}
+            .home-pet-photo{width:40px;height:40px}
+        }
+    </style>
+</head>
+<body>
+    <div class="photo-viewer-overlay" id="photoViewerOverlay" onclick="closePhotoViewer()">
+        <button class="photo-viewer-close" onclick="event.stopPropagation(); closePhotoViewer()"><i class="fas fa-times"></i></button>
+        <img src="" class="photo-viewer-img" id="photoViewerImg" alt="Full View">
+        <div class="photo-viewer-caption" id="photoViewerCaption"></div>
+    </div>
+    <!-- Notifications Full Page -->
+    <div class="full-page-overlay" id="notificationsPage" style="z-index:2050;">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeNotificationsModal()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Notifications</div>
+        </div>
+        <div class="full-page-body" id="notificationsBody" style="padding: 1.15rem;"></div>
+    </div>
+    <div class="review-form-overlay" id="reviewFormOverlay" onclick="closeReviewForm()">
+        <div class="review-form-container" id="reviewFormContainer" onclick="event.stopPropagation()">
+            <div class="review-form-header">
+                <div class="review-form-title" id="reviewFormTitle">Write a Review</div>
+                <button class="review-form-close" onclick="closeReviewForm()"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="text-align: center; margin-bottom: 0.5rem;">
+                <div style="font-size: 0.85rem; color: var(--gray-500); font-weight: 600;" id="reviewTargetName">Dr. Sarah Rahman</div>
+            </div>
+            <div id="reviewDoctorSelectWrap" class="inline-form-group" style="display: none; margin-bottom: 0.85rem; text-align: left;">
+                <label class="inline-form-label" for="reviewDoctorSelect">Select Doctor *</label>
+                <select class="inline-form-input" id="reviewDoctorSelect"></select>
+            </div>
+            <div class="star-rating-input" id="starRatingInput">
+                <i class="fas fa-star" data-rating="1" onclick="setReviewRating(1)"></i>
+                <i class="fas fa-star" data-rating="2" onclick="setReviewRating(2)"></i>
+                <i class="fas fa-star" data-rating="3" onclick="setReviewRating(3)"></i>
+                <i class="fas fa-star" data-rating="4" onclick="setReviewRating(4)"></i>
+                <i class="fas fa-star" data-rating="5" onclick="setReviewRating(5)"></i>
+            </div>
+            <textarea class="review-textarea" id="reviewTextInput" placeholder="Share your experience..."></textarea>
+            <button class="review-submit-btn" id="reviewSubmitBtn" onclick="submitReview()"><i class="fas fa-paper-plane" style="margin-right: 0.5rem;"></i> Submit Review</button>
+        </div>
+    </div>
+    <!-- Doctor & Clinic Appointment Confirmation Bottom Sheet Modal -->
+    <div class="review-form-overlay" id="appointmentConfirmOverlay" onclick="closeAppointmentConfirmModal()">
+        <div class="review-form-container" id="appointmentConfirmContainer" onclick="event.stopPropagation()">
+            <div class="review-form-header">
+                <div class="review-form-title">Confirm Appointment</div>
+                <button type="button" class="review-form-close" onclick="closeAppointmentConfirmModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--dark);margin-bottom:0.75rem;" id="appointmentConfirmDoctorName">Appointment Details</div>
+            <div class="apt-confirm-notice">
+                <i class="fab fa-whatsapp"></i>
+                <div id="appointmentConfirmText">If you send this appointment, you may receive a call from us to your WhatsApp number.</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;">
+                <button type="button" class="btn-secondary-full" onclick="closeAppointmentConfirmModal()" style="flex:1;">Cancel</button>
+                <button type="button" class="review-submit-btn" id="appointmentConfirmSubmitBtn" onclick="confirmPendingAppointment()" style="flex:1.4;"><i class="fas fa-calendar-check" style="margin-right:0.45rem;"></i> Confirm &amp; Send</button>
+            </div>
+        </div>
+    </div>
+    <!-- Delete Review Confirmation Bottom Sheet Modal -->
+    <div class="review-form-overlay" id="deleteReviewOverlay" onclick="closeDeleteReviewModal()">
+        <div class="review-form-container" id="deleteReviewContainer" onclick="event.stopPropagation()" style="text-align:center;">
+            <div class="review-form-header">
+                <div class="review-form-title">Delete Review</div>
+                <button type="button" class="review-form-close" onclick="closeDeleteReviewModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="delete-modal-icon" style="margin:0.25rem auto 0.9rem;width:58px;height:58px;font-size:1.45rem;"><i class="fas fa-trash-alt"></i></div>
+            <h3 style="font-weight:800;font-size:1.12rem;color:var(--dark);margin-bottom:0.4rem;">Delete this review?</h3>
+            <p style="font-size:0.86rem;color:var(--gray-500);font-weight:500;line-height:1.45;margin-bottom:1.25rem;">
+                Are you sure you want to permanently delete this review? This action cannot be undone.
+            </p>
+            <div style="display:flex;gap:0.75rem;">
+                <button type="button" class="btn-secondary-full" onclick="closeDeleteReviewModal()" style="flex:1;">Cancel</button>
+                <button type="button" class="btn-primary-full" id="reviewDeleteConfirmBtn" onclick="confirmDeleteReview()" style="flex:1.2;background:var(--danger);box-shadow:0 4px 15px rgba(239,68,68,0.3);"><i class="fas fa-trash-alt" style="margin-right:0.4rem;"></i> Delete</button>
+            </div>
+        </div>
+    </div>
+    <!-- Logout confirmation modal -->
+    <div class="logout-overlay" id="logoutOverlay" onclick="closeLogoutModal()">
+        <div class="logout-container" id="logoutContainer" onclick="event.stopPropagation()">
+            <div class="logout-icon"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="logout-title">Log Out?</div>
+            <div class="logout-text" id="logoutConfirmText">Are you sure you want to log out of your AniMed+ account? You can always log back in.</div>
+            <div class="logout-actions">
+                <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                <button class="logout-btn-confirm" id="logoutConfirmBtn" onclick="confirmLogout()"><i class="fas fa-sign-out-alt" style="margin-right:0.4rem;"></i> Log Out</button>
+            </div>
+        </div>
+    </div>
+    <!-- Admin Logout confirmation modal -->
+    <div class="logout-overlay" id="adminLogoutOverlay" style="z-index: 4800;" onclick="closeAdminLogoutModal()">
+        <div class="logout-container" id="adminLogoutContainer" onclick="event.stopPropagation()">
+            <div class="logout-icon"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="logout-title">Log Out?</div>
+            <div class="logout-text" id="adminLogoutConfirmText">Are you sure you want to log out of your AniMed+ Admin account? You can always sign back in.</div>
+            <div class="logout-actions">
+                <button type="button" class="logout-btn-cancel" onclick="closeAdminLogoutModal()">Cancel</button>
+                <button type="button" class="logout-btn-confirm" id="adminLogoutConfirmBtn" onclick="confirmAdminLogoutModal()"><i class="fas fa-sign-out-alt" style="margin-right:0.4rem;"></i> Log Out</button>
+            </div>
+        </div>
+    </div>
+    <!-- Doctor Logout confirmation modal -->
+    <div class="logout-overlay" id="doctorLogoutOverlay" style="z-index: 4810;" onclick="closeDoctorLogoutModal()">
+        <div class="logout-container" id="doctorLogoutContainer" onclick="event.stopPropagation()">
+            <div class="logout-icon"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="logout-title">Log Out?</div>
+            <div class="logout-text" id="doctorLogoutConfirmText">Are you sure you want to log out of your doctor account? You can always sign back in.</div>
+            <div class="logout-actions">
+                <button type="button" class="logout-btn-cancel" onclick="closeDoctorLogoutModal()">Cancel</button>
+                <button type="button" class="logout-btn-confirm" id="doctorLogoutConfirmBtn" onclick="confirmDoctorLogoutModal()"><i class="fas fa-sign-out-alt" style="margin-right:0.4rem;"></i> Log Out</button>
+            </div>
+        </div>
+    </div>
+    <!-- Change Password Full Page (matching Delete modal layout) -->
+    <div class="full-page-overlay" id="changePasswordOverlay" style="z-index:2600;">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeChangePasswordModal()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Change Password</div>
+        </div>
+        <div class="full-page-body" style="display:flex;align-items:center;justify-content:center;flex-direction:column;padding:2rem 1.25rem;">
+            <div style="width:100%;max-width:420px;margin:0 auto;">
+                <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.55rem;margin:0 auto 1rem;">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3 class="download-success-title" style="text-align:center;margin-bottom:0.4rem;">Change Password</h3>
+                <p class="download-success-text" id="changePassModalDesc" style="text-align:center;margin-bottom:1.35rem;">
+                    Update your account password to keep your profile and pet records secure.
+                </p>
+                <div class="inline-form-group" id="changePassCurrentWrap">
+                    <label class="inline-form-label" for="settingsCurrentPassword">Current Password *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" class="inline-form-input" id="settingsCurrentPassword" placeholder="Enter current password" autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" title="Show password" onclick="togglePasswordVisibility('settingsCurrentPassword', this)"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="inline-form-group">
+                    <label class="inline-form-label" for="settingsNewPassword">New Password (min 6 chars) *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" class="inline-form-input" id="settingsNewPassword" placeholder="Enter new password" autocomplete="new-password">
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" title="Show password" onclick="togglePasswordVisibility('settingsNewPassword', this)"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="inline-form-group" style="margin-bottom:1.25rem;">
+                    <label class="inline-form-label" for="settingsConfirmPassword">Confirm New Password *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" class="inline-form-input" id="settingsConfirmPassword" placeholder="Re-enter new password" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitChangePassword()">
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" title="Show password" onclick="togglePasswordVisibility('settingsConfirmPassword', this)"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:0.75rem;">
+                    <button type="button" class="btn-secondary-full" onclick="closeChangePasswordModal()" style="flex:1;">Cancel</button>
+                    <button type="button" class="btn-primary-full" id="settingsChangePassBtn" onclick="submitChangePassword()" style="flex:1.4;">
+                        <i class="fas fa-save" style="margin-right:0.4rem;"></i> Update Password
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Delete Full Page (confirmation + success in one modal) -->
+    <div class="full-page-overlay" id="deleteSuccessPage" style="z-index:2600;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeDeleteSuccessPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="deletePageTitle">Delete</div>
+        </div>
+        <div class="full-page-body delete-page-body">
+            <div id="deleteConfirmState" class="delete-page-stack">
+                <div class="delete-summary-card">
+                    <div class="delete-summary-icon"><i class="fas fa-trash-alt"></i></div>
+                    <div style="min-width:0;flex:1;">
+                        <h3 class="delete-summary-title" id="deleteSuccessTitle">Delete?</h3>
+                        <p class="delete-summary-text" id="deleteSuccessText">This record will be removed from your account.</p>
+                    </div>
+                </div>
+                <div class="delete-warning-card" id="deleteWarningCard" role="alert">
+                    <div class="delete-warning-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div style="min-width:0;flex:1;">
+                        <div class="delete-warning-title">Permanent &amp; Unrecoverable Action</div>
+                        <p class="delete-warning-text">Once deleted, this information is permanently erased and cannot be recovered. Please make sure you no longer need these records before confirming.</p>
+                    </div>
+                </div>
+                <div id="deleteConfirmInputWrap" style="display:none;background:var(--white);border:1.5px solid var(--gray-200);border-radius:16px;padding:1rem;text-align:left;"></div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button class="btn-secondary-full" onclick="closeDeleteSuccessPage()" style="flex:1;">Cancel</button>
+                    <button class="btn-primary-full" id="deleteModalConfirmBtn" onclick="confirmDeleteAction()" style="flex:1;background:var(--danger);box-shadow:0 4px 15px rgba(239,68,68,0.3);"><i class="fas fa-trash-alt" style="margin-right:0.4rem;"></i> Delete</button>
+                </div>
+            </div>
+            <div id="deleteSuccessState" style="display:none;max-width:460px;width:100%;margin:0 auto;text-align:center;padding-top:1.5rem;">
+                <div class="download-success-icon" style="margin-top:0;"><i class="fas fa-check"></i></div>
+                <h3 class="download-success-title" id="deleteDoneTitle">Deleted Successfully!</h3>
+                <p class="download-success-text" id="deleteDoneText">The record has been removed.</p>
+                <button class="btn-primary-full" onclick="closeDeleteSuccessPage()" style="max-width:300px;">OK</button>
+            </div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-close" onclick="closeSidebar()"><i class="fas fa-times"></i></button>
+            <div class="sidebar-user">
+                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FF6B4A%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFB800%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2245%22%20r%3D%2221%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.95%22%2F%3E%3Cpath%20d%3D%22M22%20106c4-22%2020-34%2038-34s34%2012%2038%2034z%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.95%22%2F%3E%3C%2Fsvg%3E" class="sidebar-user-avatar" alt="User" onclick="openPhotoViewer(this.src, document.getElementById('sidebarUserName')?.textContent || 'User')" id="sidebarUserAvatar" style="cursor: pointer;">
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebarUserName">Owner</div>
+                    <div class="sidebar-user-email" id="sidebarUserEmail"></div>
+                </div>
+            </div>
+        </div>
+        <div class="sidebar-body">
+            <div class="sidebar-section-title">Menu</div>
+            <a href="#" class="sidebar-item active" data-nav="home" onclick="closeAllOverlays(); closeSidebar(); return false;"><i class="fas fa-home"></i> Home</a>
+            <a href="#find" class="sidebar-item" data-nav="find" onclick="openFindPage('doctor'); closeSidebar(); return false;"><i class="fas fa-compass"></i> Find</a>
+            <div class="sidebar-section-title">Settings</div>
+            <a href="#settings" class="sidebar-item" data-nav="settings" onclick="openSettingsPage(); closeSidebar(); return false;"><i class="fas fa-cog"></i> Settings</a>
+            <a href="#help-support" class="sidebar-item" data-nav="help-support" onclick="openHelpSupportPage(); closeSidebar(); return false;"><i class="fas fa-question-circle"></i> Help &amp; Support</a>
+        </div>
+    </div>
+    <div class="app-header">
+        <div class="header-left">
+            <button class="hamburger-btn" onclick="openSidebar()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+            <div class="header-brand">
+                <div class="header-logo-icon" id="userHeaderLogo"><i class="fas fa-syringe"></i></div>
+                <div class="header-title-group">
+                    <div class="header-title" id="userHeaderTitle">Vaccination Dashboard</div>
+                    <div class="header-subtitle" id="userHeaderSubtitle">Keep your pet protected</div>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="header-icon-btn" onclick="openNotificationsModal()" aria-label="Notifications" title="Notifications"><i class="fas fa-bell"></i><span class="badge" id="headerNotifBadge"></span></button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="welcome-greeting animate-in" id="welcomeGreeting">Hi, Guest! 👋</div>
+        <div class="welcome-sub animate-in">Manage your pet's vaccinations</div>
+        <div id="reminderCardContainer" class="animate-in delay-1"></div>
+    </div>
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-nav="home" onclick="closeAllOverlays(); return false;"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="#find" class="nav-item" data-nav="find" onclick="openFindPage('doctor'); return false;"><i class="fas fa-compass"></i><span>Find</span></a>
+        <a href="#settings" class="nav-item" data-nav="settings" onclick="openSettingsPage(); return false;"><i class="fas fa-cog"></i><span>Settings</span></a>
+    </nav>
+
+    <!-- Settings Full Page (Change Password, Delete Profile, Logout) -->
+    <div class="full-page-overlay" id="settingsPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeSettingsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Settings</div>
+        </div>
+        <div class="full-page-body" id="settingsBody" style="padding: 1.25rem;"></div>
+    </div>
+
+    <!-- Login / Register Full Page (Initial view & shown after Logout or Account Delete) -->
+    <div class="full-page-overlay active" id="authPage" style="z-index: 4500; left: 0; width: 100%;">
+        <div class="full-page-header">
+            <div class="header-logo-icon" id="authHeaderLogo" style="margin-right:0.25rem;"><i class="fas fa-syringe"></i></div>
+            <div class="full-page-title">AniMed+ Account Sign In</div>
+        </div>
+        <div class="full-page-body" id="authBody" style="padding: 1.35rem 1.15rem 2.25rem; max-width: 480px; margin: 0 auto; width: 100%;"></div>
+    </div>
+
+    <!-- Admin Console Full Page (User-Styled Shell with Desktop Sidebar & Mobile Bottom Navbar) -->
+    <div class="full-page-overlay" id="adminPanelPage" style="z-index: 4600; left: 0; width: 100%;">
+        <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="closeAdminSidebar()"></div>
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+            <div class="sidebar-header">
+                <button type="button" class="sidebar-close admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Close menu"><i class="fas fa-times"></i></button>
+                <div class="sidebar-user">
+                    <div class="admin-sidebar-avatar" id="adminSidebarAvatar"><i class="fas fa-user-shield"></i></div>
+                    <div class="sidebar-user-info" style="min-width:0;">
+                        <div class="sidebar-user-name" id="adminSidebarName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Admin</div>
+                        <div class="sidebar-user-email" id="adminSidebarEmail" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-body">
+                <div class="sidebar-section-title">Menu</div>
+                <a href="#admin" class="sidebar-item admin-nav-link active" data-admin-tab="vaccines" onclick="adminSwitchTab('vaccines'); closeAdminSidebar(); return false;"><i class="fas fa-home"></i> Home</a>
+                <a href="#admin" class="sidebar-item admin-nav-link" data-admin-tab="users" onclick="adminSwitchTab('users'); closeAdminSidebar(); return false;"><i class="fas fa-users"></i> Users</a>
+                <a href="#admin" class="sidebar-item admin-nav-link" data-admin-tab="directory" onclick="adminSwitchTab('directory'); closeAdminSidebar(); return false;"><i class="fas fa-compass"></i> Directory</a>
+                <div class="sidebar-section-title">Settings</div>
+                <a href="#admin" class="sidebar-item admin-nav-link" data-admin-tab="settings" onclick="adminSwitchTab('settings'); closeAdminSidebar(); return false;"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#admin-logout" class="sidebar-item" style="color:var(--danger);" onclick="closeAdminSidebar(); openAdminLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+            </div>
+        </aside>
+        <div class="app-header admin-panel-header">
+            <div class="header-left">
+                <button type="button" class="hamburger-btn admin-hamburger-btn" onclick="openAdminSidebar()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+                <div class="header-brand">
+                    <div class="header-logo-icon" id="adminHeaderLogo"><i class="fas fa-syringe"></i></div>
+                    <div class="header-title-group">
+                        <div class="header-title" id="adminHeaderTitle">AniMed+ Admin</div>
+                        <div id="adminHeaderSub" class="header-subtitle">Platform Management</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button type="button" class="header-icon-btn" onclick="refreshAdminConsole()" title="Refresh Data" aria-label="Refresh Data"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+        <div class="full-page-body admin-panel-body" id="adminPanelBody"></div>
+        <nav class="bottom-nav admin-bottom-nav" aria-label="Admin mobile navigation">
+            <a href="#admin" class="nav-item admin-bottom-item active" data-admin-tab="vaccines" onclick="adminSwitchTab('vaccines'); return false;"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="#admin" class="nav-item admin-bottom-item" data-admin-tab="users" onclick="adminSwitchTab('users'); return false;"><i class="fas fa-users"></i><span>Users</span></a>
+            <a href="#admin" class="nav-item admin-bottom-item" data-admin-tab="directory" onclick="adminSwitchTab('directory'); return false;"><i class="fas fa-compass"></i><span>Directory</span></a>
+            <a href="#admin" class="nav-item admin-bottom-item" data-admin-tab="settings" onclick="adminSwitchTab('settings'); return false;"><i class="fas fa-cog"></i><span>Settings</span></a>
+        </nav>
+        <div class="admin-modal-backdrop" id="adminModalOverlay" onclick="if(event.target===this)closeAdminModal()">
+            <div class="admin-modal-card" id="adminModalCard"></div>
+        </div>
+    </div>
+
+    <!-- Doctor Portal Full Page (Aligned Responsive Shell with Desktop Sidebar & Mobile Bottom Navbar) -->
+    <div class="full-page-overlay" id="doctorPanelPage" style="z-index: 4610; left: 0; width: 100%;">
+        <div class="doctor-sidebar-overlay" id="doctorSidebarOverlay" onclick="closeDoctorSidebar()"></div>
+        <aside class="doctor-sidebar" id="doctorSidebar" aria-label="Doctor navigation">
+            <div class="sidebar-header doctor-sidebar-header">
+                <button type="button" class="sidebar-close doctor-sidebar-close" onclick="closeDoctorSidebar()" aria-label="Close menu"><i class="fas fa-times"></i></button>
+                <div class="sidebar-user">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&fit=crop" class="sidebar-user-avatar" id="doctorSidebarAvatar" alt="Doctor" onclick="openPhotoViewer(this.src, document.getElementById('doctorSidebarName')?.textContent || 'Doctor')">
+                    <div class="sidebar-user-info" style="min-width:0;">
+                        <div class="sidebar-user-name" id="doctorSidebarName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Doctor</div>
+                        <div class="sidebar-user-email" id="doctorSidebarClinic" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Veterinary Practice</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-body">
+                <div class="sidebar-section-title">Practice</div>
+                <a href="#doctor" class="sidebar-item doctor-nav-link active" data-doctor-tab="appointments" onclick="doctorSwitchTab('appointments'); closeDoctorSidebar(); return false;"><i class="fas fa-calendar-check"></i> Schedule</a>
+                <a href="#doctor" class="sidebar-item doctor-nav-link" data-doctor-tab="verify" onclick="doctorSwitchTab('verify'); closeDoctorSidebar(); return false;"><i class="fas fa-qrcode"></i> Verify &amp; Vaccinate</a>
+                <a href="#doctor" class="sidebar-item doctor-nav-link" data-doctor-tab="reviews" onclick="doctorSwitchTab('reviews'); closeDoctorSidebar(); return false;"><i class="fas fa-star"></i> Reviews</a>
+                <div class="sidebar-section-title">Account</div>
+                <a href="#doctor" class="sidebar-item doctor-nav-link" data-doctor-tab="settings" onclick="doctorSwitchTab('settings'); closeDoctorSidebar(); return false;"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#doctor-logout" class="sidebar-item" style="color:var(--danger);" onclick="closeDoctorSidebar(); openDoctorLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+            </div>
+        </aside>
+        <div class="app-header doctor-panel-header">
+            <div class="header-left">
+                <button type="button" class="hamburger-btn doctor-hamburger-btn" onclick="openDoctorSidebar()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+                <div class="header-brand">
+                    <div class="header-logo-icon" id="doctorHeaderLogo"><i class="fas fa-user-md"></i></div>
+                    <div class="header-title-group">
+                        <div class="header-title" id="doctorHeaderTitle">Doctor Workspace</div>
+                        <div id="doctorHeaderSub" class="header-subtitle">Veterinary Care</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button type="button" class="header-icon-btn" onclick="refreshDoctorWorkspace()" title="Refresh Data" aria-label="Refresh Data"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+        <div class="full-page-body doctor-panel-body" id="doctorPanelBody"></div>
+        <nav class="bottom-nav doctor-bottom-nav" aria-label="Doctor mobile navigation">
+            <a href="#doctor" class="nav-item doctor-bottom-item active" data-doctor-tab="appointments" onclick="doctorSwitchTab('appointments'); return false;"><i class="fas fa-calendar-check"></i><span>Schedule</span></a>
+            <a href="#doctor" class="nav-item doctor-bottom-item" data-doctor-tab="verify" onclick="doctorSwitchTab('verify'); return false;"><i class="fas fa-qrcode"></i><span>Verify</span></a>
+            <a href="#doctor" class="nav-item doctor-bottom-item" data-doctor-tab="reviews" onclick="doctorSwitchTab('reviews'); return false;"><i class="fas fa-star"></i><span>Reviews</span></a>
+            <a href="#doctor" class="nav-item doctor-bottom-item" data-doctor-tab="settings" onclick="doctorSwitchTab('settings'); return false;"><i class="fas fa-cog"></i><span>Settings</span></a>
+        </nav>
+        <div class="admin-modal-backdrop doctor-modal-backdrop" id="doctorModalOverlay" onclick="if(event.target===this)closeDoctorModal()">
+            <div class="admin-modal-card" id="doctorModalCard"></div>
+        </div>
+    </div>
+
+    <!-- Pets List Full Page -->
+    <div class="full-page-overlay" id="petsListPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closePetsListPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">My Pets</div>
+            <button class="full-page-back-btn" style="background:var(--primary-light);color:var(--primary);" onclick="openAddPetForm()"><i class="fas fa-plus"></i></button>
+        </div>
+        <div class="full-page-body" id="petsListBody">
+            <div id="petsListSearchContainer" style="padding: 0.75rem 1.25rem 0;"></div>
+            <div class="search-content-wrapper" id="petsListContent" style="padding: 0.75rem 1.25rem;"></div>
+            <div class="pagination-bar" id="petsListPagination"></div>
+            <div class="pagination-info" id="petsListPaginationInfo"></div>
+        </div>
+    </div>
+
+    <!-- Pet Detail Full Page -->
+    <div class="full-page-overlay" id="petDetailPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closePetDetailPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="petDetailTitle">Pet Details</div>
+            <button class="full-page-back-btn" style="width:auto;padding:0 0.85rem;gap:0.4rem;background:var(--primary-light);color:var(--primary);font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;" onclick="editPetFromDetail()"><i class="fas fa-edit"></i> Edit</button>
+        </div>
+        <div class="full-page-body" id="petDetailBody"></div>
+    </div>
+
+    <!-- Pet History Modal Page -->
+    <div class="full-page-overlay" id="petHistoryModalPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closePetHistoryModal()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="petHistoryModalTitle">Vaccination History</div>
+        </div>
+        <div class="full-page-body" id="petHistoryModalBody"></div>
+    </div>
+
+    <!-- Pet Ineligible Vaccines Modal Page -->
+    <div class="full-page-overlay" id="petIneligibleModalPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closePetIneligibleModal()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="petIneligibleModalTitle">Ineligible Vaccines</div>
+        </div>
+        <div class="full-page-body" id="petIneligibleModalBody"></div>
+    </div>
+
+    <!-- Add/Edit Pet Form Full Page -->
+    <div class="full-page-overlay" id="petFormPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closePetFormPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="petFormTitle">Add Pet</div>
+        </div>
+        <div class="full-page-body" id="petFormBody" style="padding: 1.25rem;"></div>
+    </div>
+
+    <!-- Administer Vaccine Full Page -->
+    <div class="full-page-overlay" id="administerVaccinePage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeAdministerVaccinePage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="administerVaccineTitle">Vaccine Administration</div>
+            <button type="button" class="full-page-back-btn" id="administerDeleteNavBtn" style="display:none;width:auto;padding:0 0.85rem;gap:0.4rem;background:var(--danger-light);color:var(--danger);font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;" onclick="openDoseDeleteModal()"><i class="fas fa-trash-alt"></i> Delete</button>
+        </div>
+        <div class="full-page-body" id="administerVaccineBody" style="padding: 1.25rem;"></div>
+    </div>
+
+    <!-- Owner Profile Form -->
+    <div class="full-page-overlay" id="ownerFormPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeOwnerFormPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="ownerFormTitle">Edit Profile</div>
+        </div>
+        <div class="full-page-body" id="ownerFormBody" style="padding: 1.25rem;"></div>
+    </div>
+
+    <!-- Unified Find Full Page (Doctors, Clinics, Campaigns) -->
+    <div class="full-page-overlay" id="findPage">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeFindPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Find</div>
+        </div>
+        <div class="full-page-body" id="findPageBody">
+            <div class="find-sticky-top">
+                <div class="find-tab-bar" role="tablist" aria-label="Find categories">
+                    <button type="button" class="find-tab-btn active" id="findTabDoctor" data-find-tab="doctor" onclick="switchFindTab('doctor')"><i class="fas fa-user-md"></i> Doctor</button>
+                    <button type="button" class="find-tab-btn" id="findTabClinic" data-find-tab="clinic" onclick="switchFindTab('clinic')"><i class="fas fa-hospital"></i> Clinic</button>
+                    <button type="button" class="find-tab-btn" id="findTabCampaign" data-find-tab="campaign" onclick="switchFindTab('campaign')"><i class="fas fa-bullhorn"></i> Campaign</button>
+                </div>
+                <div class="full-page-search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="full-page-search-input" id="findSearchInput" placeholder="Search doctors by name, specialty..." oninput="handleFindSearch(this.value)">
+                    <button type="button" class="full-page-search-clear hidden" id="findSearchClear" onclick="document.getElementById('findSearchInput').value=''; handleFindSearch('')"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="search-content-wrapper" id="findListContent" style="padding: 0.75rem 1.25rem 0.5rem;"></div>
+            <div class="pagination-bar" id="findPagination"></div>
+            <div class="pagination-info" id="findPaginationInfo"></div>
+        </div>
+    </div>
+    <!-- User Reviews, Appointments, Manage Pets & Support/Legal Pages (from Settings) -->
+    <div class="full-page-overlay" id="userReviewsPage" style="z-index: 2050;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeUserReviewsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Your Reviews</div>
+        </div>
+        <div class="full-page-body" id="userReviewsBody" style="padding: 1.25rem;"></div>
+    </div>
+    <div class="full-page-overlay" id="userAppointmentsPage" style="z-index: 2050;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeUserAppointmentsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Your Appointments</div>
+        </div>
+        <div class="full-page-body" id="userAppointmentsBody" style="padding: 1.25rem;"></div>
+    </div>
+    <div class="full-page-overlay" id="managePetsPage" style="z-index: 2050;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeManagePetsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Manage Pets</div>
+        </div>
+        <div class="full-page-body" id="managePetsBody" style="padding: 1.25rem;"></div>
+    </div>
+    <div class="full-page-overlay" id="aboutUsPage" style="z-index: 2050; background: var(--gray-50);">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeAboutUsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">About Us</div>
+        </div>
+        <div class="full-page-body" id="aboutUsBody"></div>
+    </div>
+    <div class="full-page-overlay" id="privacyPolicyPage" style="z-index: 2050; background: var(--gray-50);">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closePrivacyPolicyPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Privacy Policy</div>
+        </div>
+        <div class="full-page-body" id="privacyPolicyBody"></div>
+    </div>
+    <div class="full-page-overlay" id="termsPage" style="z-index: 2050; background: var(--gray-50);">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeTermsPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Terms &amp; Conditions</div>
+        </div>
+        <div class="full-page-body" id="termsBody"></div>
+    </div>
+    <div class="full-page-overlay" id="helpSupportPage" style="z-index: 2050; background: var(--gray-50);">
+        <div class="full-page-header">
+            <button type="button" class="full-page-back-btn" onclick="closeHelpSupportPage()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Help &amp; Support</div>
+        </div>
+        <div class="full-page-body" id="helpSupportBody"></div>
+    </div>
+    <div class="full-page-overlay" id="clinicProfilePage" style="z-index: 2100;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeClinicProfile()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="clinicProfileTitle">Clinic Profile</div>
+        </div>
+        <div class="full-page-body" id="clinicProfileBody"></div>
+    </div>
+    <div class="full-page-overlay" id="doctorProfilePage" style="z-index: 2100;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeDoctorProfile()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="doctorProfileTitle">Doctor Profile</div>
+        </div>
+        <div class="full-page-body" id="doctorProfileBody"></div>
+    </div>
+    <div class="full-page-overlay" id="appointmentSuccessPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeAppointmentSuccess()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Appointment Sent</div>
+        </div>
+        <div class="full-page-body" style="display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 2rem;">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h3 class="success-title">Appointment Request Sent!</h3>
+            <p class="success-text" id="appointmentSuccessText">Your appointment request has been sent successfully.</p>
+            <button class="btn-primary-full" onclick="closeAppointmentSuccess()" style="max-width: 300px;">Back to Profile</button>
+        </div>
+    </div>
+    <div class="full-page-overlay" id="checkVaccineFullPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="handleCheckVaccineFullBack()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="checkVaccineFullTitle">Manufacturer Info</div>
+        </div>
+        <div class="full-page-body" id="checkVaccineFullBody">
+            <div class="step-section active" id="check-full-step-manufacturer">
+                <div id="checkFullMfgPetCard" style="padding: 0.9rem 1.25rem 0;"></div>
+                <div class="manufacturer-header" style="padding-top: 0.5rem;">
+                    <div id="checkFullMfgVaccineVisual" style="flex-shrink: 0;">
+                        <div class="modal-vaccine-icon vaccine-default"><i class="fas fa-syringe"></i></div>
+                    </div>
+                    <div>
+                        <div class="manufacturer-header-title" id="checkFullMfgVaccineName">Vaccine Name</div>
+                        <div class="manufacturer-header-subtitle">Available manufacturers</div>
+                    </div>
+                </div>
+                <div class="check-vaccine-list-wrapper" id="checkFullManufacturerList"></div>
+            </div>
+            <div class="step-section" id="check-full-step-mfg-detail">
+                <div class="check-vaccine-list-wrapper" id="checkFullMfgDetailContent" style="padding-top: 1rem;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="full-page-overlay" id="historyFullPage">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="handleHistoryFullBack()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title" id="historyFullTitle">Vaccine Details</div>
+            <button type="button" class="full-page-back-btn" id="historyFullDeleteNavBtn" style="width:auto;padding:0 0.85rem;gap:0.4rem;background:var(--danger-light);color:var(--danger);font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;" onclick="deleteActiveVaccineHistory()"><i class="fas fa-trash-alt"></i> Delete</button>
+        </div>
+        <div class="full-page-body" id="historyFullBody">
+            <div class="step-section vaccine-detail-view active" id="history-full-step-detail">
+                <div class="history-list-wrapper" id="historyFullVaccineDetailContent" style="padding-top: 1rem;"></div>
+            </div>
+            <div class="step-section" id="history-full-step-download">
+                <div class="history-list-wrapper" id="historyFullDownloadConfirmContent" style="padding-top: 1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vet QR Verification Live Preview Modal -->
+    <div class="full-page-overlay" id="qrVetPreviewPage" style="z-index: 2650;">
+        <div class="full-page-header">
+            <button class="full-page-back-btn" onclick="closeQrVetPreview()"><i class="fas fa-arrow-left"></i></button>
+            <div class="full-page-title">Vet Scan Preview</div>
+        </div>
+        <div class="full-page-body" id="qrVetPreviewBody" style="padding: 1.25rem;"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

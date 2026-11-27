@@ -1,0 +1,6 @@
+{
+  "name": "AniMed+ Vaccination Dashboard",
+  "description": "Pet vaccination management web application with PHP/MySQL backend, SQL schema, asynchronous loading, session cookies, and performance caching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
